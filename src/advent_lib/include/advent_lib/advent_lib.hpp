@@ -1,0 +1,120 @@
+#pragma once
+
+#include "advent_port/advent_port.hpp"
+
+namespace advt
+{
+
+template <typename t_t = int>
+t_t char_to_int(char in)
+{
+    ADVT_ASSERT(in >= '0' && in <= '9', "Char is not a number!");
+
+    return static_cast<t_t>(in - '0');
+}
+
+struct xy_pos {
+    int x{ 0 };
+    int y{ 0 };
+
+    // compound assignment (does not need to be a member,
+    // but often is, to modify the private members)
+    xy_pos &operator+=(const xy_pos &rhs)
+    {
+        x += rhs.x;
+        y += rhs.y;
+        return *this; // return the result by reference
+    }
+
+    xy_pos &operator-=(const xy_pos &rhs)
+    {
+        x -= rhs.x;
+        y -= rhs.y;
+        return *this; // return the result by reference
+    }
+
+    // friends defined inside class body are inline and are hidden from non-ADL lookup
+    // passing lhs by value helps optimize chained a+b+c
+    // otherwise, both parameters may be const references
+    friend xy_pos operator+(xy_pos lhs, const xy_pos &rhs)
+    {
+        lhs += rhs; // reuse compound assignment
+        return lhs; // return the result by value (uses move constructor)
+    }
+
+    friend xy_pos operator-(xy_pos lhs, const xy_pos &rhs)
+    {
+        lhs -= rhs; // reuse compound assignment
+        return lhs; // return the result by value (uses move constructor)
+    }
+
+    xy_pos operator-() const
+    {
+        return xy_pos{ -x, -y };
+    }
+
+    friend bool operator<(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return atl::tie(lhs.y, lhs.x) < atl::tie(rhs.y, rhs.x); // keep the same order
+    }
+
+    friend bool operator>(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return rhs < lhs;
+    }
+
+    friend bool operator<=(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return !(lhs > rhs);
+    }
+
+    friend bool operator>=(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return !(lhs < rhs);
+    }
+
+    friend bool operator==(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return atl::tie(lhs.y, lhs.x) == atl::tie(rhs.y, rhs.x);
+    }
+
+    friend bool operator!=(const xy_pos &lhs, const xy_pos &rhs)
+    {
+        return !(lhs == rhs);
+    }
+};
+
+static constexpr xy_pos xy_right{ 1, 0 };
+static constexpr xy_pos xy_down{ 0, 1 };
+static constexpr xy_pos xy_left{ -1, 0 };
+static constexpr xy_pos xy_up{ 0, -1 };
+
+inline bool is_pos_on_map(const xy_pos &pos, const xy_pos &dim)
+{
+    return pos.x >= 0 && pos.y >= 0 && pos.x < dim.x && pos.y < dim.y;
+}
+
+template <typename t_t>
+struct xy_map : public t_t {
+    auto &&at_pos(const xy_pos &pos) const
+    {
+        return this->at(pos.y).at(pos.x);
+    }
+
+    auto &&at_pos(const xy_pos &pos)
+    {
+        return this->at(pos.y).at(pos.x);
+    }
+
+    auto &&at_pos(int x, int y) const
+    {
+        return this->at(y).at(x);
+    }
+
+    auto &&at_pos(int x, int y)
+    {
+        return this->at(y).at(x);
+    }
+};
+
+}
