@@ -23,15 +23,13 @@ void solve_day(advt::file_reader &reader)
     uint64_t part2_result{ 1 };
     for (int i = 0; i < 3; ++i) {
         {
-            auto max = atl::max_element(id_count_map.begin(), id_count_map.end(),
-                                        [](auto a, auto b) { return a.second < b.second; });
+            auto max = atl::ranges::max_element(id_count_map, [](auto a, auto b) { return a.second < b.second; });
             ADVT_ASSERT(max != id_count_map.end(), "Max not found!");
             part1_result *= (*max).first;
             id_count_map.erase(max);
         }
         {
-            auto min = atl::min_element(id_count_map.begin(), id_count_map.end(),
-                                        [](auto a, auto b) { return a.second < b.second; });
+            auto min = atl::ranges::min_element(id_count_map, [](auto a, auto b) { return a.second < b.second; });
             ADVT_ASSERT(min != id_count_map.end(), "Min not found!");
             part2_result *= (*min).first;
             id_count_map.erase(min);
