@@ -2,6 +2,7 @@
 #include "day1_lib/day1_lib.hpp"
 #include "day_types/day1_types.hpp"
 #include "advent_port/advent_port.hpp"
+#include <cstdint>
 
 namespace day1
 {
