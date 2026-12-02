@@ -8,23 +8,28 @@ namespace day1
 
 void solve_day(advt::file_reader &reader)
 {
-    day1::safe_part1 safe{ .current_position = 50 };
-    day1::safe_part2_2 safe2{ .current_position = 50 };
+    id_count_map_t id_count_map;
 
     for (str_line_t line; reader.read_line(line);) {
-        char dir = line[0];
-        auto rotation = advt::to_arithmetic<int>(atl::string_view(line).substr(1));
+        auto id = advt::to_arithmetic<uint64_t>(line);
 
-        if (dir == 'L')
-            rotation *= -1;
+        if (!id_count_map.contains(id))
+            id_count_map[id] = 1;
+        else
+            id_count_map[id] += 1;
+    }
 
-        safe.turn(rotation);
-        safe2.turn(rotation);
+    uint64_t part1_result{ 1 };
+    for (int i = 0; i < 3; ++i) {
+        auto max = atl::max_element(id_count_map.begin(), id_count_map.end(), [](auto a, auto b){return a.second < b.second; });
+        ADVT_ASSERT(max != id_count_map.end(), "Max not found!");
+        part1_result *= (*max).first;
+        id_count_map.erase(max);
     }
 
     atl::println("Day 1:");
-    atl::println("{}", safe.count_zero);
-    atl::println("{}", safe2.count_zero);
+    atl::println("{}", part1_result);
+    atl::println("");
 }
 
 }
