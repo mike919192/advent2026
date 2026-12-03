@@ -36,6 +36,11 @@ public:
     {
         return static_cast<bool>(std::getline(infile, line, delim));
     }
+
+    bool read_char(char &ch)
+    {
+        return static_cast<bool>(infile.get(ch));
+    }
 };
 
 template <typename t_t>

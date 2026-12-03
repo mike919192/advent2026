@@ -1,10 +1,10 @@
 #pragma once
 
-#include <string>
+#include <unordered_map>
 
 namespace day2
 {
 
-using str_line_t = std::string;
+using color_map_t = std::unordered_map<char, int>;
 
 }
