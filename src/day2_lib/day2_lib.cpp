@@ -6,34 +6,35 @@
 namespace day2
 {
 
-int robot_move(int current_pos, int next_pos)
+namespace
+{
+void robot_move(int &current_pos, int next_pos)
 {
     int diff = next_pos - (current_pos % 6);
     if (diff < 1)
         diff += 6;
-    return current_pos + diff;
+    current_pos += diff;
 }
 
-void part2_robot_move(int& current_pos, char ch, const color_map_t & color_count_map, const color_map_t & color_map)
+void part2_robot_move(int &current_pos, char ch, const color_map_t &color_count_map, const color_map_t &color_map)
 {
     if (color_count_map.contains(ch)) {
         int num_ch = color_count_map.at(ch);
-        current_pos = robot_move(current_pos, color_map.at(ch));
+        robot_move(current_pos, color_map.at(ch));
         current_pos += 6 * (num_ch - 1);
     }
 }
 
-int part2_calc_distance(const color_map_t & color_count_map, const color_map_t & color_map)
+int part2_calc_distance(const color_map_t &color_count_map, const color_map_t &color_map)
 {
+    color_array_t rearrange_order{ 'r', 'v', 'b', 'g', 'y', 'o' };
     int current_pos{ 0 };
-    part2_robot_move(current_pos, 'r', color_count_map, color_map);
-    part2_robot_move(current_pos, 'v', color_count_map, color_map);
-    part2_robot_move(current_pos, 'b', color_count_map, color_map);
-    part2_robot_move(current_pos, 'g', color_count_map, color_map);
-    part2_robot_move(current_pos, 'y', color_count_map, color_map);
-    part2_robot_move(current_pos, 'o', color_count_map, color_map);
-        
+
+    for (auto ch : rearrange_order)
+        part2_robot_move(current_pos, ch, color_count_map, color_map);
+
     return current_pos;
+}
 }
 
 void solve_day(advt::file_reader &reader)
@@ -51,7 +52,7 @@ void solve_day(advt::file_reader &reader)
         if (!color_map.contains(ch))
             continue;
 
-        part1_result = robot_move(part1_result, color_map.at(ch));
+        robot_move(part1_result, color_map.at(ch));
 
         //count up the number of each color for part 2
         color_count_map[ch]++;
