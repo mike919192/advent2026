@@ -34,6 +34,17 @@ bool getline(etl::string<n> &line, char delim = 0)
     return true;
 }
 
+inline bool get(char &ch)
+{
+    int read_char = getchar();
+
+    if (read_char == EOF || read_char == '\x1A')
+        return false;
+
+    ch = static_cast<char>(read_char);
+    return true;
+}
+
 class file_reader {
 public:
     file_reader()
@@ -50,6 +61,11 @@ public:
     bool read_line(etl::string<n> &line, char delim)
     {
         return advt::getline(line, delim);
+    }
+
+    bool read_char(char &ch)
+    {
+        return advt::get(ch);
     }
 };
 
