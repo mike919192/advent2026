@@ -3,17 +3,16 @@
 #include "day_types/day3_types.hpp"
 #include "advent_lib/advent_lib.hpp"
 #include "advent_port/advent_port.hpp"
-#include <cstddef>
-#include <cstdint>
 
 namespace day3
 {
 
 using tree_xy_map_t = advt::xy_map<tree_map_t>;
 
-int part1_count_rectangles(tree_xy_map_t &tree_map)
+namespace
 {
-    auto dim = advt::xy_pos{ tree_map.front().size(), tree_map.size() };
+int part1_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &dim)
+{
     int count{ 0 };
 
     for (int y = 0; y < dim.y - 1; ++y) {
@@ -39,9 +38,8 @@ int part1_count_rectangles(tree_xy_map_t &tree_map)
     return count;
 }
 
-int part2_count_rectangles(tree_xy_map_t &tree_map)
+int part2_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &dim)
 {
-    auto dim = advt::xy_pos{ tree_map.front().size(), tree_map.size() };
     int count{ 0 };
 
     for (int y = 0; y < dim.y - 1; ++y) {
@@ -75,18 +73,20 @@ int part2_count_rectangles(tree_xy_map_t &tree_map)
 
     return count;
 }
+}
 
 void solve_day(advt::file_reader &reader)
 {
     tree_xy_map_t tree_map;
     for (str_line_t line; reader.read_line(line);) {
-        //tree_map.insert(line.begin())
         tree_map.emplace_back();
         tree_map.back().insert(tree_map.back().begin(), line.begin(), line.end());
     }
 
-    auto part1_result = part1_count_rectangles(tree_map);
-    auto part2_result = part2_count_rectangles(tree_map);
+    auto dim = advt::xy_pos{ static_cast<int>(tree_map.front().size()), static_cast<int>(tree_map.size()) };
+
+    auto part1_result = part1_count_rectangles(tree_map, dim);
+    auto part2_result = part2_count_rectangles(tree_map, dim);
 
     atl::println("Day 3:");
     atl::println("{}", part1_result);
