@@ -34,6 +34,38 @@ int part1_count_rectangles(tree_xy_map_t &tree_map)
     return count;
 }
 
+int part2_count_rectangles(tree_xy_map_t &tree_map)
+{
+    auto dim = advt::xy_pos{ tree_map.front().size(), tree_map.size() };
+    int count{ 0 };
+
+    for (int y = 0; y < dim.y - 1; ++y) {
+        for (int x = 0; x < dim.x - 1; ++x) {
+            auto top_left = advt::xy_pos{ x, y };
+            auto top_right = top_left + advt::xy_right;
+            while (top_right.y < dim.y) {
+                auto top_diff = top_right - top_left;
+                auto side_diff = advt::xy_pos{ -top_diff.y, top_diff.x };
+                auto bottom_left = top_left + side_diff;
+                auto bottom_right = top_right + side_diff;
+
+                if (advt::is_pos_on_map(bottom_left, dim) && advt::is_pos_on_map(bottom_right, dim) &&
+                    (tree_map.at_pos(top_left) == '#') && (tree_map.at_pos(bottom_right) == '#') &&
+                    (tree_map.at_pos(top_right) == '#') && (tree_map.at_pos(bottom_left) == '#'))
+                    ++count;
+
+                //scan top_right point
+                top_right += advt::xy_right;
+                //reached the right edge
+                if (!advt::is_pos_on_map(top_right, dim))
+                    top_right = advt::xy_pos{ top_left.x + 1, top_right.y + 1 };
+            }
+        }
+    }
+
+    return count;
+}
+
 void solve_day(advt::file_reader &reader)
 {
     tree_xy_map_t tree_map;
@@ -44,10 +76,11 @@ void solve_day(advt::file_reader &reader)
     }
 
     auto part1_result = part1_count_rectangles(tree_map);
+    auto part2_result = part2_count_rectangles(tree_map);
 
     atl::println("Day 3:");
     atl::println("{}", part1_result);
-    //atl::println("{}", part2_result);
+    atl::println("{}", part2_result);
 }
 
 }
