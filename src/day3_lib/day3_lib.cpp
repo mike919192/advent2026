@@ -19,6 +19,11 @@ int part1_count_rectangles(tree_xy_map_t &tree_map)
     for (int y = 0; y < dim.y - 1; ++y) {
         for (int x = 0; x < dim.x - 1; ++x) {
             auto top_left = advt::xy_pos{ x, y };
+
+            //if top left is not on a tree we can skip
+            if (tree_map.at_pos(top_left) != '#')
+                continue;
+
             for (auto bottom_right = top_left + advt::xy_pos{ 1, 1 }; advt::is_pos_on_map(bottom_right, dim);
                  bottom_right += advt::xy_pos{ 1, 1 }) {
                 auto top_right = advt::xy_pos{ bottom_right.x, top_left.y };
@@ -42,6 +47,11 @@ int part2_count_rectangles(tree_xy_map_t &tree_map)
     for (int y = 0; y < dim.y - 1; ++y) {
         for (int x = 0; x < dim.x - 1; ++x) {
             auto top_left = advt::xy_pos{ x, y };
+
+            //if top left is not on a tree we can skip
+            if (tree_map.at_pos(top_left) != '#')
+                continue;
+
             auto top_right = top_left + advt::xy_right;
             while (top_right.y < dim.y) {
                 auto top_diff = top_right - top_left;
