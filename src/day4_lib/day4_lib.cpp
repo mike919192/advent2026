@@ -3,10 +3,13 @@
 #include "day_types/day4_types.hpp"
 #include "advent_lib/advent_lib.hpp"
 #include "advent_port/advent_port.hpp"
+#include <cstddef>
 
 namespace day4
 {
 
+namespace
+{
 bool compare_views(const list_views_t &views)
 {
     for (size_t i = 0; i < views.front().length(); ++i) {
@@ -36,6 +39,7 @@ size_t determine_shortest_sequence(str_view_t barcode)
             return length;
     }
     return barcode.length();
+}
 }
 
 void solve_day(advt::file_reader &reader)
