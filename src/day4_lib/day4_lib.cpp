@@ -7,7 +7,7 @@
 namespace day4
 {
 
-bool compare_substr(const list_views_t &views)
+bool compare_views(const list_views_t &views)
 {
     for (size_t i = 0; i < views.front().length(); ++i) {
         char known_char{ '?' };
@@ -24,15 +24,15 @@ bool compare_substr(const list_views_t &views)
     return true;
 }
 
-size_t part1_determine_shortest_sequence(const str_line_t &barcode)
+size_t determine_shortest_sequence(str_view_t barcode)
 {
     for (size_t length = 1; length < barcode.length(); ++length) {
         list_views_t views;
-        views.push_back(str_view_t(barcode).substr(0, length));
+        views.push_back(barcode.substr(0, length));
         for (size_t i = length; i < barcode.length(); i += length) {
-            views.push_back(str_view_t(barcode).substr(i, length));
+            views.push_back(barcode.substr(i, length));
         }
-        if (compare_substr(views))
+        if (compare_views(views))
             return length;
     }
     return barcode.length();
@@ -41,14 +41,14 @@ size_t part1_determine_shortest_sequence(const str_line_t &barcode)
 void solve_day(advt::file_reader &reader)
 {
     size_t part1_result{ 0 };
-    str_line_t part2_str;
+    long_str_t part2_str;
 
     for (str_line_t line; reader.read_line(line);) {
-        part1_result += part1_determine_shortest_sequence(line);
+        part1_result += determine_shortest_sequence(line);
         part2_str.append(line);
     }
 
-    size_t part2_result = part1_determine_shortest_sequence(part2_str);
+    size_t part2_result = determine_shortest_sequence(part2_str);
 
     atl::println("Day 4:");
     atl::println("{}", part1_result);
