@@ -41,12 +41,18 @@ size_t part1_determine_shortest_sequence(const str_line_t &barcode)
 void solve_day(advt::file_reader &reader)
 {
     size_t part1_result{ 0 };
+    str_line_t part2_str;
+
     for (str_line_t line; reader.read_line(line);) {
         part1_result += part1_determine_shortest_sequence(line);
+        part2_str.append(line);
     }
+
+    size_t part2_result = part1_determine_shortest_sequence(part2_str);
 
     atl::println("Day 4:");
     atl::println("{}", part1_result);
+    atl::println("{}", part2_result);
 }
 
 }
