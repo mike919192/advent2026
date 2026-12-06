@@ -9,7 +9,7 @@ namespace day5
 
 struct append_button {
     char a{};
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         if (disp_value == "0")
             disp_value.at(0) = a;
@@ -20,7 +20,7 @@ struct append_button {
 
 struct multiply_button {
     char a{};
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         auto mult = advt::to_arithmetic<int>(str_view_t(&a, 1));
@@ -31,7 +31,7 @@ struct multiply_button {
 
 struct divide_button {
     char a{};
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         auto div = advt::to_arithmetic<int>(str_view_t(&a, 1));
@@ -43,18 +43,18 @@ struct divide_button {
 struct replace_button {
     char a{};
     char b{};
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         auto pos = disp_value.find(a);
         while (pos != disp_value.npos) {
-            disp_value.replace(pos, 1, str_line_t(1, b));
+            disp_value.replace(pos, 1, str_t(1, b));
             pos = disp_value.find(a, pos + 1);
         }
     }
 };
 
 struct oct_button {
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         disp_value.clear();
@@ -63,7 +63,7 @@ struct oct_button {
 };
 
 struct bksp_button {
-    void press(str_line_t &disp_value) const
+    void press(str_t &disp_value) const
     {
         disp_value.pop_back();
         if (disp_value.empty())
@@ -72,7 +72,7 @@ struct bksp_button {
 };
 
 struct noop_button {
-    void press(str_line_t &) const
+    void press(str_t &) const
     {
     }
 };
@@ -81,7 +81,7 @@ using button_variant_t =
     atl::variant<append_button, multiply_button, divide_button, replace_button, oct_button, bksp_button, noop_button>;
 
 struct button_dispatcher {
-    static void press(const button_variant_t &button, str_line_t &display)
+    static void press(const button_variant_t &button, str_t &display)
     {
         atl::visit([&display](auto &&arg) { arg.press(display); }, button);
     }
@@ -104,7 +104,7 @@ button_variant_t make_button_variant(str_view_t view)
 }
 
 void part1_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
-                      str_line_t &display, int depth)
+                      str_t &display, int depth)
 {
     if (depth >= 3) {
         auto value = advt::to_arithmetic<int>(display);
@@ -121,13 +121,13 @@ void part1_try_button(const vector_t<button_variant_t> &buttons, const button_va
 void part1_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
 {
     for (auto &button : buttons) {
-        str_line_t display("0");
+        str_t display("0");
         part1_try_button(buttons, button, values, display, 0);
     }
 }
 
 void part2_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
-                      str_line_t &display, int depth)
+                      str_t &display, int depth)
 {
     {
         auto display2 = display;
@@ -149,7 +149,7 @@ void part2_try_button(const vector_t<button_variant_t> &buttons, const button_va
 void part2_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
 {
     for (auto &button : buttons) {
-        str_line_t display("0");
+        str_t display("0");
         part2_try_button(buttons, button, values, display, 0);
     }
 }

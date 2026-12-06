@@ -10,6 +10,7 @@ namespace day5
 {
 
 using str_line_t = std::string;
+using str_t = std::string;
 using lines_views_t = std::vector<std::string_view>;
 using str_view_t = std::string_view;
 template <typename t_t>
