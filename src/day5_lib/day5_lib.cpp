@@ -7,40 +7,9 @@
 namespace day5
 {
 
-template <typename t_t, t_t reset_value_t = 0>
-struct permutator {
-private:
-    vector_t<t_t> m_nums{};
-    t_t m_max_value;
-
-public:
-    permutator(size_t n, t_t max_value) : m_nums(n, reset_value_t), m_max_value(max_value)
-    {
-    }
-
-    //return false when the permutation repeats
-    bool next_permutation()
-    {
-        for (auto &num : m_nums) {
-            if (num == m_max_value) {
-                num = reset_value_t;
-            } else {
-                num++;
-                break;
-            }
-        }
-        return !std::ranges::all_of(m_nums, [](auto i) { return i == reset_value_t; });
-    }
-
-    std::span<const t_t> get_nums()
-    {
-        return std::span(m_nums);
-    }
-};
-
 struct append_button {
     char a{};
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         if (disp_value == "0")
             disp_value.at(0) = a;
@@ -51,7 +20,7 @@ struct append_button {
 
 struct multiply_button {
     char a{};
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         auto mult = advt::to_arithmetic<int>(str_view_t(&a, 1));
@@ -62,7 +31,7 @@ struct multiply_button {
 
 struct divide_button {
     char a{};
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         auto div = advt::to_arithmetic<int>(str_view_t(&a, 1));
@@ -74,7 +43,7 @@ struct divide_button {
 struct replace_button {
     char a{};
     char b{};
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         auto pos = disp_value.find(a);
         while (pos != disp_value.npos) {
@@ -85,7 +54,7 @@ struct replace_button {
 };
 
 struct oct_button {
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         auto value = advt::to_arithmetic<int>(disp_value);
         disp_value.clear();
@@ -94,7 +63,7 @@ struct oct_button {
 };
 
 struct bksp_button {
-    void press(str_line_t &disp_value)
+    void press(str_line_t &disp_value) const
     {
         disp_value.pop_back();
         if (disp_value.empty())
@@ -103,7 +72,7 @@ struct bksp_button {
 };
 
 struct noop_button {
-    void press(str_line_t &)
+    void press(str_line_t &) const
     {
     }
 };
@@ -112,7 +81,7 @@ using button_variant_t =
     atl::variant<append_button, multiply_button, divide_button, replace_button, oct_button, bksp_button, noop_button>;
 
 struct button_dispatcher {
-    static void press(button_variant_t &button, str_line_t &display)
+    static void press(const button_variant_t &button, str_line_t &display)
     {
         atl::visit([&display](auto &&arg) { arg.press(display); }, button);
     }
@@ -134,10 +103,27 @@ button_variant_t make_button_variant(str_view_t view)
         return append_button{ .a = view.at(1) };
 }
 
-void parse_buttons(const lines_views_t &views, vector_t<button_variant_t> &buttons)
+void part1_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
+                      str_line_t &display, int depth)
 {
-    for (auto view : views)
-        buttons.push_back(make_button_variant(view));
+    if (depth >= 3) {
+        auto value = advt::to_arithmetic<int>(display);
+        values[value]++;
+        return;
+    }
+    button_dispatcher::press(button, display);
+    for (auto &butt : buttons) {
+        auto display2 = display;
+        part1_try_button(buttons, butt, values, display2, depth + 1);
+    }
+}
+
+void part1_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
+{
+    for (auto &button : buttons) {
+        str_line_t display("0");
+        part1_try_button(buttons, button, values, display, 0);
+    }
 }
 
 void solve_day(advt::file_reader &reader)
@@ -147,20 +133,13 @@ void solve_day(advt::file_reader &reader)
         lines_views_t views;
         bool is_all_parsed = advt::get_token_list(line, views, " ", true);
         ADVT_ASSERT(is_all_parsed, "Did not parse all of string");
-        parse_buttons(views, buttons);
+        for (auto view : views)
+            buttons.push_back(make_button_variant(view));
     }
 
-    permutator<uint8_t> button_perm(3, buttons.size() - 1);
     value_map_t values;
-    do {
-        str_line_t display("0");
-        auto nums = button_perm.get_nums();
-        for (auto num : nums) {
-            button_dispatcher::press(buttons.at(num), display);
-        }
-        auto value = advt::to_arithmetic<int>(display);
-        values[value]++;
-    } while (button_perm.next_permutation());
+
+    part1_try_buttons(buttons, values);
 
     int part1_result{ 0 };
     for (auto &value : values) {
