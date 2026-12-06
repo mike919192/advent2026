@@ -15,5 +15,6 @@ using str_view_t = etl::string_view;
 template <typename t_t>
 using vector_t = etl::vector<t_t, 16>;
 using value_map_t = etl::unordered_map<int, int, 9000>;
+using stack_t = etl::vector<str_t, 3000>;
 
 }

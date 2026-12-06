@@ -16,5 +16,6 @@ using str_view_t = std::string_view;
 template <typename t_t>
 using vector_t = std::vector<t_t>;
 using value_map_t = std::unordered_map<int, int>;
+using stack_t = std::vector<str_t>;
 
 }

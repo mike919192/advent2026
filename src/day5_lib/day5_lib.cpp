@@ -121,38 +121,37 @@ void part1_try_button(const vector_t<button_variant_t> &buttons, const button_va
 
 void part1_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
 {
+    //DFS using recursive function
     for (auto &button : buttons) {
         str_t display("0");
         part1_try_button(buttons, button, values, display, 0);
     }
 }
 
-void part2_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
-                      str_t &display, int depth)
-{
-    {
-        auto display2 = display;
-        button_dispatcher::press(button, display2);
-        if (display2.length() <= 4)
-            display = display2;
-    }
-    {
-        auto value = advt::to_arithmetic<int>(display);
-        if (values.contains(value))
-            return;
-        values[value]++;
-    }
-    for (auto &butt : buttons) {
-        auto display2 = display;
-        part2_try_button(buttons, butt, values, display2, depth + 1);
-    }
-}
-
 void part2_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
 {
-    for (auto &button : buttons) {
-        str_t display("0");
-        part2_try_button(buttons, button, values, display, 0);
+    //DFS using explicit stack
+    stack_t stack;
+    stack.push_back("0");
+    values[0]++;
+
+    while (!stack.empty()) {
+        str_t display = stack.back();
+        stack.pop_back();
+
+        for (const auto &button : buttons) {
+            auto next_display = display;
+            button_dispatcher::press(button, next_display);
+            // Unchanged display value is already in map
+            if (next_display.length() > 4)
+                continue;
+
+            auto value = advt::to_arithmetic<int>(next_display);
+            if (!values.contains(value)) {
+                values[value]++;
+                stack.push_back(next_display);
+            }
+        }
     }
 }
 }
@@ -178,6 +177,8 @@ void solve_day(advt::file_reader &reader)
             part1_result += value.first;
         }
     }
+    //we can remove noop button for part 2
+    buttons.erase(buttons.begin());
     {
         value_map_t values;
         part2_try_buttons(buttons, values);

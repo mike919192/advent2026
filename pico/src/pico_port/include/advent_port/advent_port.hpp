@@ -10,7 +10,9 @@
 #include <cassert>
 #include <cstdio>
 
-#define ADVT_ASSERT(a, msg) assert(a)
+#define ADVT_ASSERT(a, msg) \
+    static_cast<void>(a); \
+    assert(a)
 
 namespace atl = etl;
 
