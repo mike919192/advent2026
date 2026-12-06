@@ -14,6 +14,6 @@ The project builds specified days.  To set the day to build run the following CM
 cd build
 cmake -DDAY=X ..
 
-Run the embedded program so that it is waiting at scanf
+Run the embedded program so that it is waiting on stdio
 
 plink pi_pico < data/day1/input.txt

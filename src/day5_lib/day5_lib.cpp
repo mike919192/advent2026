@@ -7,6 +7,8 @@
 namespace day5
 {
 
+namespace
+{
 struct append_button {
     char a{};
     void press(str_t &disp_value) const
@@ -91,16 +93,15 @@ button_variant_t make_button_variant(str_view_t view)
 {
     if (view == "[oct]")
         return oct_button();
-    else if (view == "[bksp]")
+    if (view == "[bksp]")
         return bksp_button();
-    else if (view.find('*') != view.npos)
+    if (view.find('*') != view.npos)
         return multiply_button{ .a = view.at(2) };
-    else if (view.find('/') != view.npos)
+    if (view.find('/') != view.npos)
         return divide_button{ .a = view.at(2) };
-    else if (view.find('>') != view.npos)
+    if (view.find('>') != view.npos)
         return replace_button{ .a = view.at(1), .b = view.at(4) };
-    else
-        return append_button{ .a = view.at(1) };
+    return append_button{ .a = view.at(1) };
 }
 
 void part1_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
@@ -135,11 +136,12 @@ void part2_try_button(const vector_t<button_variant_t> &buttons, const button_va
         if (display2.length() <= 4)
             display = display2;
     }
-    auto value = advt::to_arithmetic<int>(display);
-    if (values.contains(value))
-        return;
-    else
+    {
+        auto value = advt::to_arithmetic<int>(display);
+        if (values.contains(value))
+            return;
         values[value]++;
+    }
     for (auto &butt : buttons) {
         auto display2 = display;
         part2_try_button(buttons, butt, values, display2, depth + 1);
@@ -152,6 +154,7 @@ void part2_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &v
         str_t display("0");
         part2_try_button(buttons, button, values, display, 0);
     }
+}
 }
 
 void solve_day(advt::file_reader &reader)
