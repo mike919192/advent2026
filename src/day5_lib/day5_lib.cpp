@@ -126,6 +126,34 @@ void part1_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &v
     }
 }
 
+void part2_try_button(const vector_t<button_variant_t> &buttons, const button_variant_t &button, value_map_t &values,
+                      str_line_t &display, int depth)
+{
+    {
+        auto display2 = display;
+        button_dispatcher::press(button, display2);
+        if (display2.length() <= 4)
+            display = display2;
+    }
+    auto value = advt::to_arithmetic<int>(display);
+    if (values.contains(value))
+        return;
+    else
+        values[value]++;
+    for (auto &butt : buttons) {
+        auto display2 = display;
+        part2_try_button(buttons, butt, values, display2, depth + 1);
+    }
+}
+
+void part2_try_buttons(const vector_t<button_variant_t> &buttons, value_map_t &values)
+{
+    for (auto &button : buttons) {
+        str_line_t display("0");
+        part2_try_button(buttons, button, values, display, 0);
+    }
+}
+
 void solve_day(advt::file_reader &reader)
 {
     vector_t<button_variant_t> buttons{ noop_button() };
@@ -137,18 +165,27 @@ void solve_day(advt::file_reader &reader)
             buttons.push_back(make_button_variant(view));
     }
 
-    value_map_t values;
+    int64_t part1_result{ 0 };
+    int64_t part2_result{ 0 };
 
-    part1_try_buttons(buttons, values);
-
-    int part1_result{ 0 };
-    for (auto &value : values) {
-        part1_result += value.first;
+    {
+        value_map_t values;
+        part1_try_buttons(buttons, values);
+        for (auto &value : values) {
+            part1_result += value.first;
+        }
+    }
+    {
+        value_map_t values;
+        part2_try_buttons(buttons, values);
+        for (auto &value : values) {
+            part2_result += value.first;
+        }
     }
 
     atl::println("Day 5:");
     atl::println("{}", part1_result);
-    // atl::println("{}", part2_result);
+    atl::println("{}", part2_result);
 }
 
 }
