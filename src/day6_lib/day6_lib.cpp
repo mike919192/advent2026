@@ -51,6 +51,18 @@ void remove_lights(const light_map_t &lights, light_map_t &light_map)
     //remove all reference in the original map
     for (auto &new_light : lights) {
         light_map.erase(new_light.first);
+        // for (auto &old_light : light_map) {
+        //     auto itr = std::find(old_light.second.begin(), old_light.second.end(), new_light.first);
+        //     if (itr != old_light.second.end())
+        //         old_light.second.erase(itr);
+        // }
+    }
+}
+
+void remove_lights_right_values(const light_map_t &lights, light_map_t &light_map)
+{
+    //remove all reference in the original map
+    for (auto &new_light : lights) {
         for (auto &old_light : light_map) {
             auto itr = std::find(old_light.second.begin(), old_light.second.end(), new_light.first);
             if (itr != old_light.second.end())
@@ -66,15 +78,29 @@ auto find_point_with_right_value(light_map_t &map, int value)
     });
 }
 
-void trace_edge(light_map_t &corners, light_map_t &edges, advt::xy_map<std::vector<std::vector<int>>> &light_xy_map)
+void trace_edge(light_map_t corners, light_map_t edges, advt::xy_map<std::vector<std::vector<int>>> &light_xy_map,
+                int start_corner, int start_edge, int i)
 {
+    int edge1{ 0 };
     //pick corner one
-    auto edge1 = corners.begin()->first;
-    corners.erase(edge1);
-    advt::xy_pos pos;
+    if (start_corner != -1) {
+        edge1 = start_corner;
+        corners.erase(edge1);
+    } else {
+        edge1 = corners.begin()->first;
+        corners.erase(edge1);
+    }
+    advt::xy_pos pos{ i, i };
     advt::xy_pos dir = advt::xy_right;
     light_xy_map.at_pos(pos) = edge1;
     pos += dir;
+
+    if (start_edge != -1) {
+        edge1 = start_edge;
+        edges.erase(edge1);
+        light_xy_map.at_pos(pos) = edge1;
+        pos += dir;
+    }
 
     while (true) {
         while (true) {
@@ -116,32 +142,56 @@ void solve_day(advt::file_reader &reader)
     light_map_t light_map;
     read_file(reader, light_map);
 
+    int start_corner{ -1 };
+    int start_edge{ -1 };
+    advt::xy_map<std::vector<std::vector<int>>> light_xy_map;
+    light_xy_map.resize(41);
+    for (auto &map : light_xy_map)
+        map.resize(41);
+
+    int i{ 0 };
+
     while (light_map.size() > 1) {
         //find corner lights
         light_map_t corner_lights;
         find_points_with_n_connections(light_map, corner_lights, 2);
+        for (auto &corner : corner_lights) {
+            atl::println("{}", corner.first);
+        }
 
         //find edge lights
         light_map_t edge_lights;
         find_points_with_n_connections(light_map, edge_lights, 3);
 
-        advt::xy_map<std::vector<std::vector<int>>> light_xy_map;
-        light_xy_map.resize(41);
-        for (auto &map : light_xy_map)
-            map.resize(41);
-        trace_edge(corner_lights, edge_lights, light_xy_map);
+        trace_edge(corner_lights, edge_lights, light_xy_map, start_corner, start_edge, i);
+
+        for (auto &row : light_xy_map) {
+            for (auto &i : row) {
+                atl::print("{},", i);
+            }
+            atl::println();
+        }
 
         //remove layer
         remove_lights(corner_lights, light_map);
         remove_lights(edge_lights, light_map);
 
-        auto itr = find_point_with_right_value(light_map, light_xy_map.at_pos({ 1, 0 }));
-        ADVT_ASSERT(itr != light_map.end(), "Error finding next corner");
-        auto start_corner = itr->first;
+        if (light_map.size() > 1) {
+            auto itr = find_point_with_right_value(light_map, light_xy_map.at_pos({ i + 1, i }));
+            ADVT_ASSERT(itr != light_map.end(), "Error finding start corner");
+            start_corner = itr->first;
 
-        auto itr2 = find_point_with_right_value(light_map, light_xy_map.at_pos({ 2, 0 }));
-        ADVT_ASSERT(itr2 != light_map.end(), "Error finding next corner");
-        auto start_edge = itr2->first;
+            auto itr2 = find_point_with_right_value(light_map, light_xy_map.at_pos({ i + 2, i }));
+            ADVT_ASSERT(itr2 != light_map.end(), "Error finding start edge");
+            start_edge = itr2->first;
+            ++i;
+            atl::println("{}", start_corner);
+            atl::println("{}", start_edge);
+        }
+
+        //remove layer
+        remove_lights_right_values(corner_lights, light_map);
+        remove_lights_right_values(edge_lights, light_map);
     }
 
     atl::println("Day 6:");
