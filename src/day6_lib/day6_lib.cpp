@@ -39,10 +39,10 @@ void read_file(advt::file_reader &reader, light_map_t &light_map)
 
 void find_points_with_n_connections(const light_map_t &light_map, light_map_t &lights, size_t n)
 {
-    auto itr = std::find_if(light_map.begin(), light_map.end(), [n](auto &a) { return a.second.size() == n; });
+    auto itr = atl::find_if(light_map.begin(), light_map.end(), [n](auto &a) { return a.second.size() == n; });
     while (itr != light_map.end()) {
         lights[itr->first] = itr->second;
-        itr = std::find_if(++itr, light_map.end(), [n](auto &a) { return a.second.size() == n; });
+        itr = atl::find_if(++itr, light_map.end(), [n](auto &a) { return a.second.size() == n; });
     }
 }
 
@@ -58,7 +58,7 @@ void remove_lights_right_values(const light_map_t &lights, light_map_t &light_ma
     //remove all reference in the original map
     for (auto &new_light : lights) {
         for (auto &old_light : light_map) {
-            auto itr = std::find(old_light.second.begin(), old_light.second.end(), new_light.first);
+            auto itr = atl::find(old_light.second.begin(), old_light.second.end(), new_light.first);
             if (itr != old_light.second.end())
                 old_light.second.erase(itr);
         }
@@ -67,13 +67,13 @@ void remove_lights_right_values(const light_map_t &lights, light_map_t &light_ma
 
 auto find_point_with_right_value(light_map_t &map, int value)
 {
-    return std::find_if(map.begin(), map.end(), [value](auto &a) {
-        return std::any_of(a.second.begin(), a.second.end(), [value](auto a) { return a == value; });
+    return atl::find_if(map.begin(), map.end(), [value](auto &a) {
+        return atl::any_of(a.second.begin(), a.second.end(), [value](auto a) { return a == value; });
     });
 }
 
-void trace_edge(light_map_t corners, light_map_t edges, advt::xy_map<std::vector<std::vector<int>>> &light_xy_map,
-                int start_corner, int start_edge, int i)
+void trace_edge(light_map_t corners, light_map_t edges, advt::xy_map<light_xy_map_t> &light_xy_map, int start_corner,
+                int start_edge, int i)
 {
     int edge1{ 0 };
     //pick corner one
@@ -138,7 +138,7 @@ void solve_day(advt::file_reader &reader)
 
     int start_corner{ -1 };
     int start_edge{ -1 };
-    advt::xy_map<std::vector<std::vector<int>>> light_xy_map;
+    advt::xy_map<light_xy_map_t> light_xy_map;
     light_xy_map.resize(41);
     for (auto &map : light_xy_map)
         map.resize(41);
