@@ -1,6 +1,7 @@
 #pragma once
 
 #include "advent_lib/advent_lib.hpp"
+#include <algorithm>
 #include <string>
 #include <unordered_map>
 #include <vector>

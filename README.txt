@@ -12,3 +12,4 @@ See the readme in the pico folder for information about the Raspberry Pi Pico pr
 TODO:
 Day 6 linear algebra
 Day 6 run on pico
+Day 7 linear algebra
