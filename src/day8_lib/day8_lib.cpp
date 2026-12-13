@@ -66,7 +66,7 @@ void solve_day(advt::file_reader &reader)
     string_t<31> part2_result;
     solve_password(100000000000000, password, start, length, part2_result);
 
-    atl::println("Day 81:");
+    atl::println("Day 8:");
     atl::println("{}", part1_result);
     atl::println("{}", part2_result);
 }
