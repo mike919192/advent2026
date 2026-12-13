@@ -7,7 +7,9 @@
 namespace day8
 {
 
-using str_line_t = std::string;
-using lines_views_t = std::vector<std::string_view>;
+template <size_t n>
+using string_t = std::string;
+template <typename t_t, size_t n>
+using vector_t = std::vector<t_t>;
 
 }
