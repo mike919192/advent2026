@@ -1,7 +1,9 @@
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 namespace day9
 {

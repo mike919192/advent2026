@@ -190,13 +190,13 @@ bool find_connections(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
 
 void print_circuit_map(const advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
 {
-    for (auto &row : circuit_map) {
-        for (auto c : row) {
-            atl::print("{}", c);
-        }
-        atl::println();
-    }
-    atl::println();
+    // for (auto &row : circuit_map) {
+    //     for (auto c : row) {
+    //         atl::print("{}", c);
+    //     }
+    //     atl::println();
+    // }
+    // atl::println();
 }
 
 int64_t calc_print_time(char c, const advt::xy_pos &pos)
@@ -227,6 +227,145 @@ int64_t calc_print_time(char c, const advt::xy_pos &pos)
     }
 
     return value * (1 + pos.x * 1000 + pos.y);
+}
+
+bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &original_map,
+                        advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const advt::xy_pos &pos,
+                        const advt::xy_pos &dir, int depth)
+{
+    if (depth > 0 && pos == advt::xy_pos{ 0, 0 } && dir == advt::xy_up) {
+        //did we actually fill the circuit?
+        bool filled = std::ranges::all_of(circuit_map, [](auto &row) {
+            return std::ranges::all_of(row, [](auto c) { return c != '.'; });
+        });
+        return filled;
+    }
+
+    bool is_not_right = is_not_connected_to(circuit_map, pos, advt::xy_right);
+    bool is_not_down = is_not_connected_to(circuit_map, pos, advt::xy_down);
+    bool is_not_left = is_not_connected_to(circuit_map, pos, advt::xy_left);
+    bool is_not_up = is_not_connected_to(circuit_map, pos, advt::xy_up);
+
+    bool is_right = is_connected_to(circuit_map, pos, advt::xy_right);
+    bool is_down = is_connected_to(circuit_map, pos, advt::xy_down);
+    bool is_left = is_connected_to(circuit_map, pos, advt::xy_left);
+    bool is_up = is_connected_to(circuit_map, pos, advt::xy_up);
+
+    // '|'
+    if ((original_map.at_pos(pos) == '|' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
+        (!is_right || is_not_right) && (is_up || !is_not_up) && (is_down || !is_not_down)) {
+        circuit_map.at_pos(pos) = '|';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_down)
+            next_dir = advt::xy_down;
+        else
+            next_dir = advt::xy_up;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    // '-'
+    if ((original_map.at_pos(pos) == '-' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
+        (is_right || !is_not_right) && (!is_up || is_not_up) && (!is_down || is_not_down)) {
+        circuit_map.at_pos(pos) = '-';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_right)
+            next_dir = advt::xy_right;
+        else
+            next_dir = advt::xy_left;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    // 'F'
+    if ((original_map.at_pos(pos) == 'F' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
+        (is_right || !is_not_right) && (!is_up || is_not_up) && (is_down || !is_not_down)) {
+        circuit_map.at_pos(pos) = 'F';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_up)
+            next_dir = advt::xy_right;
+        else
+            next_dir = advt::xy_down;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    // '7'
+    if ((original_map.at_pos(pos) == '7' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
+        (!is_right || is_not_right) && (!is_up || is_not_up) && (is_down || !is_not_down)) {
+        circuit_map.at_pos(pos) = '7';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_up)
+            next_dir = advt::xy_left;
+        else
+            next_dir = advt::xy_down;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    // 'L'
+    if ((original_map.at_pos(pos) == 'L' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
+        (is_right || !is_not_right) && (is_up || !is_not_up) && (!is_down || is_not_down)) {
+        circuit_map.at_pos(pos) = 'L';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_down)
+            next_dir = advt::xy_right;
+        else
+            next_dir = advt::xy_up;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    // 'J'
+    if ((original_map.at_pos(pos) == 'J' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
+        (!is_right || is_not_right) && (is_up || !is_not_up) && (!is_down || is_not_down)) {
+        circuit_map.at_pos(pos) = 'J';
+        advt::xy_pos next_dir;
+        if (dir == advt::xy_down)
+            next_dir = advt::xy_left;
+        else
+            next_dir = advt::xy_up;
+        print_circuit_map(circuit_map);
+        if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
+            if (original_map.at_pos(pos) == '.')
+                circuit_map.at_pos(pos) = '.';
+            print_circuit_map(circuit_map);
+        } else {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 void solve_day(advt::file_reader &reader)
@@ -266,8 +405,21 @@ void solve_day(advt::file_reader &reader)
         }
     }
 
+    auto working_map = circuit_map;
+
+    part2_find_circuit(circuit_map, working_map, advt::xy_pos{ 0, 0 }, advt::xy_up, 0);
+
+    int64_t part2_result{};
+    for (int y = 0; y < dim.y; ++y) {
+        for (int x = 0; x < dim.x; ++x) {
+            auto pos = advt::xy_pos{ x, y };
+            part2_result += calc_print_time(working_map.at_pos(pos), pos);
+        }
+    }
+
     atl::println("Day 9:");
     atl::println("{}", part1_result);
+    atl::println("{}", part2_result);
 }
 
 }
