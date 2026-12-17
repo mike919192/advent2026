@@ -13,3 +13,5 @@ TODO:
 Day 6 linear algebra
 Day 6 run on pico
 Day 7 linear algebra
+Day 9 cleanup / optimize
+Day 9 run on pico

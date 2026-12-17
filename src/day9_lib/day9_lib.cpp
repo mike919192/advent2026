@@ -229,15 +229,96 @@ int64_t calc_print_time(char c, const advt::xy_pos &pos)
     return value * (1 + pos.x * 1000 + pos.y);
 }
 
+bool part2_check_unreachable(advt::xy_map<std::vector<std::vector<char>>> circuit_map)
+{
+    std::vector<advt::xy_pos> to_process;
+    to_process.push_back(advt::xy_pos{ 0, 0 });
+
+    while (!to_process.empty()) {
+        auto pos = to_process.back();
+        to_process.pop_back();
+
+        bool is_not_right = is_not_connected_to(circuit_map, pos, advt::xy_right);
+        bool is_not_down = is_not_connected_to(circuit_map, pos, advt::xy_down);
+        bool is_not_left = is_not_connected_to(circuit_map, pos, advt::xy_left);
+        bool is_not_up = is_not_connected_to(circuit_map, pos, advt::xy_up);
+
+        if (circuit_map.at_pos(pos) == '.') {
+            if (!is_not_right)
+                to_process.push_back(pos + advt::xy_right);
+            if (!is_not_down)
+                to_process.push_back(pos + advt::xy_down);
+            if (!is_not_left)
+                to_process.push_back(pos + advt::xy_left);
+            if (!is_not_up)
+                to_process.push_back(pos + advt::xy_up);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == '|') {
+            if (!is_not_up)
+                to_process.push_back(pos + advt::xy_up);
+            if (!is_not_down)
+                to_process.push_back(pos + advt::xy_down);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == '-') {
+            if (!is_not_left)
+                to_process.push_back(pos + advt::xy_left);
+            if (!is_not_right)
+                to_process.push_back(pos + advt::xy_right);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == 'F') {
+            if (!is_not_right)
+                to_process.push_back(pos + advt::xy_right);
+            if (!is_not_down)
+                to_process.push_back(pos + advt::xy_down);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == '7') {
+            if (!is_not_left)
+                to_process.push_back(pos + advt::xy_left);
+            if (!is_not_down)
+                to_process.push_back(pos + advt::xy_down);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == 'L') {
+            if (!is_not_up)
+                to_process.push_back(pos + advt::xy_up);
+            if (!is_not_right)
+                to_process.push_back(pos + advt::xy_right);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        } else if (circuit_map.at_pos(pos) == 'J') {
+            if (!is_not_up)
+                to_process.push_back(pos + advt::xy_up);
+            if (!is_not_left)
+                to_process.push_back(pos + advt::xy_left);
+            circuit_map.at_pos(pos) = '#';
+            print_circuit_map(circuit_map);
+        }
+    }
+    bool filled = std::ranges::all_of(circuit_map, [](auto &row) {
+        return std::ranges::all_of(row, [](auto c) { return c != '.'; });
+    });
+    return filled;
+}
+
 bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &original_map,
                         advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const advt::xy_pos &pos,
                         const advt::xy_pos &dir, int depth)
 {
+    if (!part2_check_unreachable(circuit_map)) {
+        atl::println("{}", depth);
+        return false;
+    }
+
     if (depth > 0 && pos == advt::xy_pos{ 0, 0 } && dir == advt::xy_up) {
         //did we actually fill the circuit?
         bool filled = std::ranges::all_of(circuit_map, [](auto &row) {
             return std::ranges::all_of(row, [](auto c) { return c != '.'; });
         });
+        atl::println("{}", depth);
         return filled;
     }
 
