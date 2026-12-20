@@ -7,7 +7,7 @@
 namespace day10
 {
 struct part2_branch {
-    std::array<advt::xy_pos, 3> pos;
+    std::vector<advt::xy_pos> pos;
     int count{};
 
     bool operator==(const part2_branch &) const = default;
@@ -15,15 +15,18 @@ struct part2_branch {
 }
 
 template <>
-struct atl::hash<std::array<advt::xy_pos, 3>> {
-    size_t operator()(const std::array<advt::xy_pos, 3> &k) const
+struct atl::hash<std::vector<advt::xy_pos>> {
+    size_t operator()(const std::vector<advt::xy_pos> &k) const
     {
         // Compute individual hash values for fields
         // and combine them using XOR
         // and bit shifting:
+        size_t h{};
+        for (size_t i; i < k.size(); i++) {
+            h ^= (hash<advt::xy_pos>{}(k.at(i)) << i);
+        }
 
-        return hash<advt::xy_pos>{}(k.at(0)) ^ (hash<advt::xy_pos>{}(k.at(1)) << 1U) ^
-               (hash<advt::xy_pos>{}(k.at(2)) << 2U);
+        return h;
     }
 };
 
@@ -47,7 +50,7 @@ void print_map(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_map
 }
 
 void print_map2(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_map,
-                const std::array<advt::xy_pos, 3> &robot_pos)
+                const std::vector<advt::xy_pos> &robot_pos)
 {
     auto dim = advt::xy_pos{ robot_map.front().size(), robot_map.size() };
     for (int y = 0; y < dim.y; ++y) {
@@ -112,45 +115,46 @@ int part1_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map)
     return total;
 }
 
-//this isnt the right approach
-//instead do DFS but only add to the stack if the 3 xy pos have not been tried before.
-//use an unordered map and the 3 xy pos are the key, the value is the number of steps
 int broadcast_robots(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map,
-                     const std::array<advt::xy_pos, 3> &robot_pos)
+                     const std::vector<advt::xy_pos> &robot_pos)
 {
     int distance{ -1 };
     std::queue<part2_branch> pos_fifo;
     std::array<advt::xy_pos, 4> dirs{ advt::xy_right, advt::xy_down, advt::xy_left, advt::xy_up };
-    std::unordered_map<std::array<advt::xy_pos, 3>, int> previous_states;
+    std::unordered_map<std::vector<advt::xy_pos>, int> previous_states;
     previous_states[robot_pos]++;
+    int best_distance{ 999999 };
+    int threshold{ 30 };
 
     pos_fifo.emplace(robot_pos);
     while (!pos_fifo.empty()) {
         auto current_pos = pos_fifo.front();
         if (std::ranges::all_of(current_pos.pos, [&robot_map](auto &a) { return robot_map.at_pos(a).c == 'S'; }))
             return current_pos.count;
-        print_map2(robot_map, current_pos.pos);
-        atl::println("{}", current_pos.count);
+        //print_map2(robot_map, current_pos.pos);
+        //atl::println("{}", current_pos.count);
         pos_fifo.pop();
         for (const auto &dir : dirs) {
             auto mod_pos = current_pos;
-            bool try_it{};
+            int sum{};
             for (auto &pos : mod_pos.pos) {
                 //robot_map.at_pos(pos).c = '.';
                 auto eval_pos = pos + dir;
                 if (robot_map.at_pos(eval_pos).c != '#') {
-                    int test = robot_map.at_pos(eval_pos).distance;
-                    int test2 = robot_map.at_pos(pos).distance;
-                    int cost = test2 - test;
-                    try_it |= cost > 0;
-                    atl::println("{}", cost);
+                    sum += robot_map.at_pos(eval_pos).distance;
+                    //atl::println("{}", cost);
                     pos = eval_pos;
-                }
+                } else
+                    sum += robot_map.at_pos(pos).distance;
             }
-            if (try_it && !previous_states.contains(mod_pos.pos)) {
-                print_map2(robot_map, mod_pos.pos);
-                pos_fifo.emplace(mod_pos.pos, mod_pos.count + 1);
-                previous_states[mod_pos.pos]++;
+            if (sum < best_distance + threshold) {
+                if (!previous_states.contains(mod_pos.pos)) {
+                    if (sum < best_distance)
+                        best_distance = sum;
+                    //print_map2(robot_map, mod_pos.pos);
+                    pos_fifo.emplace(mod_pos.pos, mod_pos.count + 1);
+                    previous_states[mod_pos.pos]++;
+                }
             }
         }
     }
@@ -160,8 +164,7 @@ int broadcast_robots(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map
 
 int part2_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map)
 {
-    std::array<advt::xy_pos, 3> robot_pos;
-    int total{};
+    std::vector<advt::xy_pos> robot_pos;
     auto dim = advt::xy_pos{ robot_map.front().size(), robot_map.size() };
     size_t count{};
     print_map(robot_map);
@@ -169,13 +172,12 @@ int part2_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map)
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
             if (robot_map.at_pos(advt::xy_pos{ x, y }).c == '@') {
-                robot_pos.at(count) = advt::xy_pos{ x, y };
+                robot_pos.push_back(advt::xy_pos{ x, y });
                 ++count;
             }
         }
     }
-    broadcast_robots(robot_map, robot_pos);
-    return total;
+    return broadcast_robots(robot_map, robot_pos);
 }
 
 void solve_day(advt::file_reader &reader)
