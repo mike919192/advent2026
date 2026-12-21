@@ -4,7 +4,7 @@
 
 void solve_day11()
 {
-    auto reader = advt::file_reader("data/day11/input.txt");
+    auto reader = advt::file_reader("data/day11/test.txt");
 
     day11::solve_day(reader);
 }
