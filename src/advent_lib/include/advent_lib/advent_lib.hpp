@@ -117,6 +117,26 @@ struct xy_map : public t_t {
     }
 };
 
+//this algorithm requires the ranges to be sorted
+//t_t is a container of pairs, example std::vector<std::pair>
+template<typename t_t>
+void merge_ranges(t_t &id_ranges)
+{
+    for (auto i = id_ranges.begin(); i != id_ranges.end(); ++i) {
+        for (auto j = std::next(i); j != id_ranges.end();) {
+            //if (i) second is greater than (j) first than we can merge
+            //-1 because we can merge a range that ends with 19 and the next begins with 20
+            if ((*i).second >= (*j).first - 1) {
+                //(j) second can be less than (i) if the 2nd range is within the first
+                (*i).second = std::max((*i).second, (*j).second);
+                j = id_ranges.erase(j);
+            } else {
+                break;
+            }
+        }
+    }
+}
+
 }
 
 template <>

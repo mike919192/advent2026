@@ -1,6 +1,8 @@
 #pragma once
 
-#include <queue>
+#include <list>
+#include <numeric>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
