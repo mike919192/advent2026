@@ -108,14 +108,12 @@ struct instruction {
     range_t inverse_eval(range_t acc) const
     {
         switch (op) {
-        case operation::add:
-        {
+        case operation::add: {
             auto val1 = acc.first - value;
             auto val2 = acc.second - value;
             return { std::min(val1, val2), std::max(val1, val2) };
         }
-        case operation::subtract: 
-        {
+        case operation::subtract: {
             auto val1 = value - acc.first;
             auto val2 = value - acc.second;
             return { std::min(val1, val2), std::max(val1, val2) };
@@ -191,9 +189,8 @@ int64_t part2_eval(const std::vector<instruction> &instructions, range_t acc)
         // atl::println();
         atl::println("{}", values_stack.size());
     }
-    return std::accumulate(values_stack.begin(), values_stack.end(), 0,
-                           [](auto a, auto b) { 
-                            return a + (b.second - b.first) + 1; }); // values_stack.size();
+    return std::accumulate(values_stack.begin(), values_stack.end(), 0LL,
+                           [](auto a, auto b) { return a + (b.second - b.first) + 1; });
 }
 
 void solve_day(advt::file_reader &reader)
