@@ -13,9 +13,10 @@ t_t char_to_int(char in)
     return static_cast<t_t>(in - '0');
 }
 
+template<typename t_t = int>
 struct xy_pos {
-    int x{ 0 };
-    int y{ 0 };
+    t_t x{ 0 };
+    t_t y{ 0 };
 
     // compound assignment (does not need to be a member,
     // but often is, to modify the private members)
@@ -33,6 +34,13 @@ struct xy_pos {
         return *this; // return the result by reference
     }
 
+    xy_pos &operator*=(t_t rhs)
+    {
+        x *= rhs;
+        y *= rhs;
+        return *this; // return the result by reference
+    }
+
     // friends defined inside class body are inline and are hidden from non-ADL lookup
     // passing lhs by value helps optimize chained a+b+c
     // otherwise, both parameters may be const references
@@ -46,6 +54,12 @@ struct xy_pos {
     {
         lhs -= rhs; // reuse compound assignment
         return lhs; // return the result by value (uses move constructor)
+    }
+
+    friend xy_pos operator*(xy_pos lhs, t_t rhs)
+    {
+        lhs *= rhs;
+        return lhs;
     }
 
     xy_pos operator-() const
@@ -89,19 +103,23 @@ static constexpr xy_pos xy_down{ 0, 1 };
 static constexpr xy_pos xy_left{ -1, 0 };
 static constexpr xy_pos xy_up{ 0, -1 };
 
-inline bool is_pos_on_map(const xy_pos &pos, const xy_pos &dim)
+template<typename t_t>
+inline bool is_pos_on_map(const xy_pos<t_t> &pos, const xy_pos<t_t> &dim)
 {
     return pos.x >= 0 && pos.y >= 0 && pos.x < dim.x && pos.y < dim.y;
 }
 
 template <typename t_t>
 struct xy_map : public t_t {
-    auto &&at_pos(const xy_pos &pos) const
+
+    template<typename u_t>
+    auto &&at_pos(const xy_pos<u_t> &pos) const
     {
         return this->at(pos.y).at(pos.x);
     }
 
-    auto &&at_pos(const xy_pos &pos)
+    template<typename u_t>
+    auto &&at_pos(const xy_pos<u_t> &pos)
     {
         return this->at(pos.y).at(pos.x);
     }
@@ -139,14 +157,14 @@ void merge_ranges(t_t &id_ranges)
 
 }
 
-template <>
-struct atl::hash<advt::xy_pos> {
-    size_t operator()(const advt::xy_pos &k) const
+template <typename t_t>
+struct atl::hash<advt::xy_pos<t_t>> {
+    size_t operator()(const advt::xy_pos<t_t> &k) const
     {
         // Compute individual hash values for fields
         // and combine them using XOR
         // and bit shifting:
 
-        return hash<int>{}(k.x) ^ (hash<int>{}(k.y) << 1U);
+        return hash<t_t>{}(k.x) ^ (hash<t_t>{}(k.y) << 1U);
     }
 };
