@@ -13,7 +13,7 @@ t_t char_to_int(char in)
     return static_cast<t_t>(in - '0');
 }
 
-template<typename t_t = int>
+template <typename t_t = int>
 struct xy_pos {
     t_t x{ 0 };
     t_t y{ 0 };
@@ -96,6 +96,26 @@ struct xy_pos {
     {
         return !(lhs == rhs);
     }
+
+    static constexpr xy_pos<t_t> right()
+    {
+        return xy_pos<t_t>{ 1, 0 };
+    }
+
+    static constexpr xy_pos<t_t> down()
+    {
+        return xy_pos<t_t>{ 0, 1 };
+    }
+
+    static constexpr xy_pos<t_t> left()
+    {
+        return xy_pos<t_t>{ -1, 0 };
+    }
+
+    static constexpr xy_pos<t_t> up()
+    {
+        return xy_pos<t_t>{ 0, -1 };
+    }
 };
 
 static constexpr xy_pos xy_right{ 1, 0 };
@@ -103,7 +123,7 @@ static constexpr xy_pos xy_down{ 0, 1 };
 static constexpr xy_pos xy_left{ -1, 0 };
 static constexpr xy_pos xy_up{ 0, -1 };
 
-template<typename t_t>
+template <typename t_t>
 inline bool is_pos_on_map(const xy_pos<t_t> &pos, const xy_pos<t_t> &dim)
 {
     return pos.x >= 0 && pos.y >= 0 && pos.x < dim.x && pos.y < dim.y;
@@ -111,14 +131,13 @@ inline bool is_pos_on_map(const xy_pos<t_t> &pos, const xy_pos<t_t> &dim)
 
 template <typename t_t>
 struct xy_map : public t_t {
-
-    template<typename u_t>
+    template <typename u_t>
     auto &&at_pos(const xy_pos<u_t> &pos) const
     {
         return this->at(pos.y).at(pos.x);
     }
 
-    template<typename u_t>
+    template <typename u_t>
     auto &&at_pos(const xy_pos<u_t> &pos)
     {
         return this->at(pos.y).at(pos.x);
@@ -133,11 +152,17 @@ struct xy_map : public t_t {
     {
         return this->at(y).at(x);
     }
+
+    template <typename u_t>
+    auto get_dim() const
+    {
+        return advt::xy_pos<u_t>{ this->front().size(), this->size() };
+    }
 };
 
 //this algorithm requires the ranges to be sorted
 //t_t is a container of pairs, example std::vector<std::pair>
-template<typename t_t>
+template <typename t_t>
 void merge_ranges(t_t &id_ranges)
 {
     for (auto i = id_ranges.begin(); i != id_ranges.end(); ++i) {

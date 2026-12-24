@@ -10,6 +10,7 @@ namespace day12
 struct room {
     advt::xy_map<std::vector<std::vector<char>>> recursive_map;
     advt::xy_map<std::vector<std::vector<char>>> mundane_map;
+    std::array<int64_t, 6> mundane_costs;
 };
 
 std::tuple<int64_t, int64_t> calc_dim(const room &r, int recursions)
@@ -41,6 +42,61 @@ char at_pos(const std::unordered_map<char, room> &room_map, const advt::xy_pos<i
     }
 
     return room_map.at(next_label).mundane_map.at_pos(next_pos);
+}
+
+struct cost_frame {
+    advt::xy_pos<int64_t> pos;
+    int64_t cost{};
+};
+
+int64_t calc_mundane_cost(const room &ro, const advt::xy_pos<int64_t> &in, const advt::xy_pos<int64_t> &out)
+{
+    auto mundane_map = ro.mundane_map;
+    std::queue<cost_frame> cost_stack;
+    cost_stack.emplace(in);
+    mundane_map.at_pos(in) = '#';
+    std::array<advt::xy_pos<int64_t>, 4> dirs{ advt::xy_pos<int64_t>::right(), advt::xy_pos<int64_t>::down(),
+                                               advt::xy_pos<int64_t>::left(), advt::xy_pos<int64_t>::up() };
+
+    auto dim = mundane_map.get_dim<int64_t>();
+
+    while (!cost_stack.empty()) {
+        auto frame = cost_stack.front();
+        cost_stack.pop();
+
+        for (auto &dir : dirs) {
+            auto next_pos = frame.pos + dir;
+            if (advt::is_pos_on_map(next_pos, dim) && mundane_map.at_pos(next_pos) == '.') {
+                if (next_pos == out)
+                    return frame.cost + 2;
+                cost_stack.emplace(next_pos, frame.cost + 1);
+                mundane_map.at_pos(next_pos) = '#';
+            }
+        }
+    }
+
+    return std::numeric_limits<int64_t>::max();
+}
+
+void calc_room_cost(room &ro)
+{
+    auto dim = ro.mundane_map.get_dim<int64_t>();
+    auto left = advt::xy_pos<int64_t>{ 0, dim.y / 2 };
+    auto top = advt::xy_pos<int64_t>{ dim.y / 2, 0 };
+    auto right = advt::xy_pos<int64_t>{ dim.x - 1, dim.y / 2 };
+    auto bottom = advt::xy_pos<int64_t>{ dim.x / 2, dim.y - 1 };
+
+    //3 costs left to top, right, and bottom
+    ro.mundane_costs.at(0) = calc_mundane_cost(ro, left, top);
+    ro.mundane_costs.at(1) = calc_mundane_cost(ro, left, right);
+    ro.mundane_costs.at(2) = calc_mundane_cost(ro, left, bottom);
+
+    //2 costs top to bottom and right
+    ro.mundane_costs.at(3) = calc_mundane_cost(ro, top, bottom);
+    ro.mundane_costs.at(4) = calc_mundane_cost(ro, top, right);
+
+    //1 cost bottom to right
+    ro.mundane_costs.at(5) = calc_mundane_cost(ro, bottom, right);
 }
 
 void solve_day(advt::file_reader &reader)
@@ -87,6 +143,10 @@ void solve_day(advt::file_reader &reader)
             break;
 
         reader.read_line(line);
+    }
+
+    for (auto &room : room_defs) {
+        calc_room_cost(room.second);
     }
 
     int recursions = 1;
