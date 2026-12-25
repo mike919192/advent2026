@@ -7,10 +7,33 @@
 namespace day12
 {
 
+struct room_cost_key {
+    char label{};
+    int recursion{};
+
+    bool operator==(const room_cost_key &) const = default;
+};
+
+}
+
+template <>
+struct atl::hash<day12::room_cost_key> {
+    size_t operator()(const day12::room_cost_key &k) const
+    {
+        // Compute individual hash values for fields
+        // and combine them using XOR
+        // and bit shifting:
+
+        return hash<char>{}(k.label) ^ (hash<int>{}(k.recursion) << 1U);
+    }
+};
+
+namespace day12
+{
+
 struct room {
     advt::xy_map<std::vector<std::vector<char>>> recursive_map;
     advt::xy_map<std::vector<std::vector<char>>> mundane_map;
-    std::array<int64_t, 6> mundane_costs;
 };
 
 std::tuple<int64_t, int64_t> calc_dim(const room &r, int recursions)
@@ -78,29 +101,34 @@ int64_t calc_mundane_cost(const room &ro, const advt::xy_pos<int64_t> &in, const
     return std::numeric_limits<int64_t>::max();
 }
 
-void calc_room_cost(room &ro)
+void calc_room_cost(const room &ro, std::unordered_map<room_cost_key, std::array<int64_t, 6>> &cost_map,
+                    char room_label)
 {
     auto dim = ro.mundane_map.get_dim<int64_t>();
     auto left = advt::xy_pos<int64_t>{ 0, dim.y / 2 };
     auto top = advt::xy_pos<int64_t>{ dim.y / 2, 0 };
     auto right = advt::xy_pos<int64_t>{ dim.x - 1, dim.y / 2 };
     auto bottom = advt::xy_pos<int64_t>{ dim.x / 2, dim.y - 1 };
+    ADVT_ASSERT(!cost_map.contains({ room_label, 0 }), "Room cost already exists!");
+    auto &costs = cost_map[{ room_label, 0 }];
 
     //3 costs left to top, right, and bottom
-    ro.mundane_costs.at(0) = calc_mundane_cost(ro, left, top);
-    ro.mundane_costs.at(1) = calc_mundane_cost(ro, left, right);
-    ro.mundane_costs.at(2) = calc_mundane_cost(ro, left, bottom);
+    costs.at(0) = calc_mundane_cost(ro, left, top);
+    costs.at(1) = calc_mundane_cost(ro, left, right);
+    costs.at(2) = calc_mundane_cost(ro, left, bottom);
 
     //2 costs top to bottom and right
-    ro.mundane_costs.at(3) = calc_mundane_cost(ro, top, bottom);
-    ro.mundane_costs.at(4) = calc_mundane_cost(ro, top, right);
+    costs.at(3) = calc_mundane_cost(ro, top, bottom);
+    costs.at(4) = calc_mundane_cost(ro, top, right);
 
     //1 cost bottom to right
-    ro.mundane_costs.at(5) = calc_mundane_cost(ro, bottom, right);
+    costs.at(5) = calc_mundane_cost(ro, bottom, right);
 }
 
 int64_t get_room_cost(const std::unordered_map<char, room> &room_map, const advt::xy_pos<int64_t> &p1,
-                      const advt::xy_pos<int64_t> &dir)
+                      const advt::xy_pos<int64_t> &dir,
+                      const std::unordered_map<room_cost_key, std::array<int64_t, 6>> &cost_map, char room_label,
+                      int recursion)
 {
     bool left_right = (p1.x % 2) == 0;
     advt::xy_pos<int64_t> pos;
@@ -147,12 +175,14 @@ int64_t get_room_cost(const std::unordered_map<char, room> &room_map, const advt
             cost_index = 4;
         }
     }
-    char label = room_map.at('T').recursive_map.at_pos(pos);
-    int64_t cost = room_map.at(label).mundane_costs.at(cost_index);
+    char label = room_map.at(room_label).recursive_map.at_pos(pos);
+    int64_t cost = cost_map.at({ label, recursion }).at(cost_index);
     return cost;
 }
 
-int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map)
+int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map,
+                            std::unordered_map<room_cost_key, std::array<int64_t, 6>> &cost_map, char room_label,
+                            const advt::xy_pos<int64_t> &in, const advt::xy_pos<int64_t> &out, int recursion)
 {
     // clang-format off
     std::array<advt::xy_pos<int64_t>, 6> left_right_dirs{
@@ -174,14 +204,14 @@ int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map)
     };
     // clang-format on
 
-    auto in = advt::xy_pos<int64_t>{ 0, 5 };
-    auto out = advt::xy_pos<int64_t>{ 10, 5 };
+    //auto in = advt::xy_pos<int64_t>{ 0, 5 };
+    //auto out = advt::xy_pos<int64_t>{ 10, 5 };
     auto dim = advt::xy_pos<int64_t>{ 11, 11 };
 
-    std::unordered_map<advt::xy_pos<int64_t>, int64_t> cost_map;
+    std::unordered_map<advt::xy_pos<int64_t>, int64_t> local_cost_map;
     std::queue<advt::xy_pos<int64_t>> cost_stack;
     cost_stack.emplace(in);
-    cost_map[in] = 0;
+    local_cost_map[in] = 0;
 
     while (!cost_stack.empty()) {
         auto pos = cost_stack.front();
@@ -194,19 +224,43 @@ int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map)
             auto next_pos = pos + dir;
             if (advt::is_pos_on_map(next_pos, dim)) {
                 //get cost
-                int64_t cost = get_room_cost(room_map, pos, dir);
-                if (cost == std::numeric_limits<int64_t>::max() || cost_map.contains(next_pos))
+                int64_t cost = get_room_cost(room_map, pos, dir, cost_map, room_label, recursion);
+                if (cost == std::numeric_limits<int64_t>::max() || local_cost_map.contains(next_pos))
                     continue;
 
                 if (next_pos == out)
-                    return cost + cost_map.at(pos);
-                cost_map[next_pos] = cost + cost_map.at(pos);
+                    return cost + local_cost_map.at(pos);
+                local_cost_map[next_pos] = cost + local_cost_map.at(pos);
 
                 cost_stack.emplace(next_pos);
             }
         }
     }
-    ADVT_ASSERT(false, "Exit not found!");
+    return std::numeric_limits<int64_t>::max();
+}
+
+void calc_recursive_room_cost(const std::unordered_map<char, room> &room_map,
+                              std::unordered_map<room_cost_key, std::array<int64_t, 6>> &cost_map, char room_label,
+                              int recursion)
+{
+    auto left = advt::xy_pos<int64_t>{ 0, 5 };
+    auto top = advt::xy_pos<int64_t>{ 5, 0 };
+    auto right = advt::xy_pos<int64_t>{ 10, 5 };
+    auto bottom = advt::xy_pos<int64_t>{ 5, 10 };
+    ADVT_ASSERT(!cost_map.contains({ room_label, recursion }), "Room cost already exists!");
+    auto &costs = cost_map[{ room_label, recursion }];
+
+    //3 costs left to top, right, and bottom
+    costs.at(0) = calc_recursive_cost(room_map, cost_map, room_label, left, top, recursion - 1);
+    costs.at(1) = calc_recursive_cost(room_map, cost_map, room_label, left, right, recursion - 1);
+    costs.at(2) = calc_recursive_cost(room_map, cost_map, room_label, left, bottom, recursion - 1);
+
+    //2 costs top to bottom and right
+    costs.at(3) = calc_recursive_cost(room_map, cost_map, room_label, top, bottom, recursion - 1);
+    costs.at(4) = calc_recursive_cost(room_map, cost_map, room_label, top, right, recursion - 1);
+
+    //1 cost bottom to right
+    costs.at(5) = calc_recursive_cost(room_map, cost_map, room_label, bottom, right, recursion - 1);
 }
 
 void solve_day(advt::file_reader &reader)
@@ -255,26 +309,35 @@ void solve_day(advt::file_reader &reader)
         reader.read_line(line);
     }
 
-    for (auto &room : room_defs) {
-        calc_room_cost(room.second);
+    std::unordered_map<room_cost_key, std::array<int64_t, 6>> cost_map;
+
+    for (const auto &room : room_defs) {
+        calc_room_cost(room.second, cost_map, room.first);
     }
 
-    calc_recursive_cost(room_defs);
-
-    int recursions = 1;
-    char start_label = 'T';
-
-    auto [original_dim, dim] = calc_dim(room_defs.at(start_label), recursions);
-
-    for (int64_t y = 0; y < 30; ++y) {
-        for (int64_t x = 0; x < 30; ++x) {
-            auto c = at_pos(room_defs, { x, y }, original_dim, dim, recursions, start_label);
-            atl::print("{}", c);
+    for (int i = 1; i < 9; ++i) {
+        for (const auto &room : room_defs) {
+            calc_recursive_room_cost(room_defs, cost_map, room.first, i);
         }
-        atl::println();
     }
 
-    //atl::println("Day 12:");
+    auto part1_result = calc_recursive_cost(room_defs, cost_map, 'T', { 0, 5 }, { 10, 5 }, 8) - 1;
+
+    // int recursions = 1;
+    // char start_label = 'T';
+
+    // auto [original_dim, dim] = calc_dim(room_defs.at(start_label), recursions);
+
+    // for (int64_t y = 0; y < 30; ++y) {
+    //     for (int64_t x = 0; x < 30; ++x) {
+    //         auto c = at_pos(room_defs, { x, y }, original_dim, dim, recursions, start_label);
+    //         atl::print("{}", c);
+    //     }
+    //     atl::println();
+    // }
+
+    atl::println("Day 12:");
+    atl::println("{}", part1_result);
 }
 
 }
