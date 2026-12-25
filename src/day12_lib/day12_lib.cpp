@@ -206,7 +206,7 @@ int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map,
 
     //auto in = advt::xy_pos<int64_t>{ 0, 5 };
     //auto out = advt::xy_pos<int64_t>{ 10, 5 };
-    auto dim = advt::xy_pos<int64_t>{ 11, 11 };
+    auto dim = room_map.at(room_label).recursive_map.get_dim<int64_t>() * 2 + 1;
 
     std::unordered_map<advt::xy_pos<int64_t>, int64_t> local_cost_map;
     std::queue<advt::xy_pos<int64_t>> cost_stack;
@@ -243,10 +243,11 @@ void calc_recursive_room_cost(const std::unordered_map<char, room> &room_map,
                               std::unordered_map<room_cost_key, std::array<int64_t, 6>> &cost_map, char room_label,
                               int recursion)
 {
-    auto left = advt::xy_pos<int64_t>{ 0, 5 };
-    auto top = advt::xy_pos<int64_t>{ 5, 0 };
-    auto right = advt::xy_pos<int64_t>{ 10, 5 };
-    auto bottom = advt::xy_pos<int64_t>{ 5, 10 };
+    auto dim = room_map.at(room_label).recursive_map.get_dim<int64_t>();
+    auto left = advt::xy_pos<int64_t>{ 0, dim.y };
+    auto top = advt::xy_pos<int64_t>{ dim.x, 0 };
+    auto right = advt::xy_pos<int64_t>{ dim.x * 2, dim.y };
+    auto bottom = advt::xy_pos<int64_t>{ dim.x, dim.y * 2 };
     ADVT_ASSERT(!cost_map.contains({ room_label, recursion }), "Room cost already exists!");
     auto &costs = cost_map[{ room_label, recursion }];
 
@@ -321,7 +322,8 @@ void solve_day(advt::file_reader &reader)
         }
     }
 
-    auto part1_result = calc_recursive_cost(room_defs, cost_map, 'T', { 0, 5 }, { 10, 5 }, 8) - 1;
+    auto dim = room_defs.at('T').recursive_map.get_dim<int64_t>();
+    auto part1_result = calc_recursive_cost(room_defs, cost_map, 'T', { 0, dim.y }, { dim.x * 2, dim.y }, 8) - 1;
 
     // int recursions = 1;
     // char start_label = 'T';
