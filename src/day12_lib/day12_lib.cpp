@@ -99,6 +99,116 @@ void calc_room_cost(room &ro)
     ro.mundane_costs.at(5) = calc_mundane_cost(ro, bottom, right);
 }
 
+int64_t get_room_cost(const std::unordered_map<char, room> &room_map, const advt::xy_pos<int64_t> &p1,
+                      const advt::xy_pos<int64_t> &dir)
+{
+    bool left_right = (p1.x % 2) == 0;
+    advt::xy_pos<int64_t> pos;
+    int cost_index{};
+
+    if (left_right) {
+        if (dir == advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::up()) {
+            pos = p1 / 2;
+            cost_index = 0;
+        } else if (dir == advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::right()) {
+            pos = p1 / 2;
+            cost_index = 1;
+        } else if (dir == advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::down()) {
+            pos = p1 / 2;
+            cost_index = 2;
+        } else if (dir == advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::up()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 4;
+        } else if (dir == advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::left()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 1;
+        } else if (dir == advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::down()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 5;
+        }
+    } else {
+        if (dir == advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::left()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 2;
+        } else if (dir == advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::up()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 3;
+        } else if (dir == advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::right()) {
+            pos = (p1 - 1) / 2;
+            cost_index = 5;
+        } else if (dir == advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::left()) {
+            pos = p1 / 2;
+            cost_index = 0;
+        } else if (dir == advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::down()) {
+            pos = p1 / 2;
+            cost_index = 3;
+        } else if (dir == advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::right()) {
+            pos = p1 / 2;
+            cost_index = 4;
+        }
+    }
+    char label = room_map.at('T').recursive_map.at_pos(pos);
+    int64_t cost = room_map.at(label).mundane_costs.at(cost_index);
+    return cost;
+}
+
+int64_t calc_recursive_cost(const std::unordered_map<char, room> &room_map)
+{
+    // clang-format off
+    std::array<advt::xy_pos<int64_t>, 6> left_right_dirs{
+        advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::up(),
+        advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::right(),
+        advt::xy_pos<int64_t>::right() + advt::xy_pos<int64_t>::down(),
+        advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::up(),
+        advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::left(),
+        advt::xy_pos<int64_t>::left() + advt::xy_pos<int64_t>::down()
+    };
+
+    std::array<advt::xy_pos<int64_t>, 6> top_bottom_dirs{ 
+        advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::left(),
+        advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::up(),
+        advt::xy_pos<int64_t>::up() + advt::xy_pos<int64_t>::right(),
+        advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::left(),
+        advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::down(),
+        advt::xy_pos<int64_t>::down() + advt::xy_pos<int64_t>::right() 
+    };
+    // clang-format on
+
+    auto in = advt::xy_pos<int64_t>{ 0, 5 };
+    auto out = advt::xy_pos<int64_t>{ 10, 5 };
+    auto dim = advt::xy_pos<int64_t>{ 11, 11 };
+
+    std::unordered_map<advt::xy_pos<int64_t>, int64_t> cost_map;
+    std::queue<advt::xy_pos<int64_t>> cost_stack;
+    cost_stack.emplace(in);
+    cost_map[in] = 0;
+
+    while (!cost_stack.empty()) {
+        auto pos = cost_stack.front();
+        cost_stack.pop();
+        //determine if point is left_right or top_bottom
+        bool left_right = (pos.x % 2) == 0;
+        auto &dirs = left_right ? left_right_dirs : top_bottom_dirs;
+
+        for (const auto &dir : dirs) {
+            auto next_pos = pos + dir;
+            if (advt::is_pos_on_map(next_pos, dim)) {
+                //get cost
+                int64_t cost = get_room_cost(room_map, pos, dir);
+                if (cost == std::numeric_limits<int64_t>::max() || cost_map.contains(next_pos))
+                    continue;
+
+                if (next_pos == out)
+                    return cost + cost_map.at(pos);
+                cost_map[next_pos] = cost + cost_map.at(pos);
+
+                cost_stack.emplace(next_pos);
+            }
+        }
+    }
+    ADVT_ASSERT(false, "Exit not found!");
+}
+
 void solve_day(advt::file_reader &reader)
 {
     std::unordered_map<char, room> room_defs;
@@ -148,6 +258,8 @@ void solve_day(advt::file_reader &reader)
     for (auto &room : room_defs) {
         calc_room_cost(room.second);
     }
+
+    calc_recursive_cost(room_defs);
 
     int recursions = 1;
     char start_label = 'T';

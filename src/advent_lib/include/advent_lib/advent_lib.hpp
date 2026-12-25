@@ -27,6 +27,13 @@ struct xy_pos {
         return *this; // return the result by reference
     }
 
+    xy_pos &operator+=(t_t rhs)
+    {
+        x += rhs;
+        y += rhs;
+        return *this; // return the result by reference
+    }
+
     xy_pos &operator-=(const xy_pos &rhs)
     {
         x -= rhs.x;
@@ -34,10 +41,24 @@ struct xy_pos {
         return *this; // return the result by reference
     }
 
+    xy_pos &operator-=(t_t rhs)
+    {
+        x -= rhs;
+        y -= rhs;
+        return *this; // return the result by reference
+    }
+
     xy_pos &operator*=(t_t rhs)
     {
         x *= rhs;
         y *= rhs;
+        return *this; // return the result by reference
+    }
+
+    xy_pos &operator/=(t_t rhs)
+    {
+        x /= rhs;
+        y /= rhs;
         return *this; // return the result by reference
     }
 
@@ -50,7 +71,19 @@ struct xy_pos {
         return lhs; // return the result by value (uses move constructor)
     }
 
+    friend xy_pos operator+(xy_pos lhs, t_t rhs)
+    {
+        lhs += rhs; // reuse compound assignment
+        return lhs; // return the result by value (uses move constructor)
+    }
+
     friend xy_pos operator-(xy_pos lhs, const xy_pos &rhs)
+    {
+        lhs -= rhs; // reuse compound assignment
+        return lhs; // return the result by value (uses move constructor)
+    }
+
+    friend xy_pos operator-(xy_pos lhs, t_t rhs)
     {
         lhs -= rhs; // reuse compound assignment
         return lhs; // return the result by value (uses move constructor)
@@ -59,6 +92,12 @@ struct xy_pos {
     friend xy_pos operator*(xy_pos lhs, t_t rhs)
     {
         lhs *= rhs;
+        return lhs;
+    }
+
+    friend xy_pos operator/(xy_pos lhs, t_t rhs)
+    {
+        lhs /= rhs;
         return lhs;
     }
 
