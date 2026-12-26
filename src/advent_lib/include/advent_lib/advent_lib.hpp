@@ -165,13 +165,13 @@ inline bool is_pos_on_map(const xy_pos<t_t> &pos, const xy_pos<t_t> &dim)
 
 template <typename t_t>
 struct xy_map : public t_t {
-    template <typename u_t>
+    template <typename u_t = int>
     auto &&at_pos(const xy_pos<u_t> &pos) const
     {
         return this->at(pos.y).at(pos.x);
     }
 
-    template <typename u_t>
+    template <typename u_t = int>
     auto &&at_pos(const xy_pos<u_t> &pos)
     {
         return this->at(pos.y).at(pos.x);
@@ -187,7 +187,7 @@ struct xy_map : public t_t {
         return this->at(y).at(x);
     }
 
-    template <typename u_t>
+    template <typename u_t = int>
     auto get_dim() const
     {
         return advt::xy_pos<u_t>{ this->front().size(), this->size() };

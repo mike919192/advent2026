@@ -9,6 +9,8 @@
 namespace day6
 {
 
+using xy_pos = advt::xy_pos<int>;
+
 void read_file(advt::file_reader &reader, light_map_t &light_map)
 {
     for (str_line_t line; reader.read_line(line);) {
@@ -84,8 +86,8 @@ void trace_edge(light_map_t corners, light_map_t edges, advt::xy_map<light_xy_ma
         edge1 = corners.begin()->first;
         corners.erase(edge1);
     }
-    advt::xy_pos pos{ i, i };
-    advt::xy_pos dir = advt::xy_right;
+    xy_pos pos{ i, i };
+    xy_pos dir = xy_pos::right();
     light_xy_map.at_pos(pos) = edge1;
     pos += dir;
 
@@ -116,12 +118,12 @@ void trace_edge(light_map_t corners, light_map_t edges, advt::xy_map<light_xy_ma
             edge1 = corner2->first;
             corners.erase(edge1);
             light_xy_map.at_pos(pos) = edge1;
-            if (dir == advt::xy_right)
-                dir = advt::xy_down;
-            else if (dir == advt::xy_down)
-                dir = advt::xy_left;
-            else if (dir == advt::xy_left)
-                dir = advt::xy_up;
+            if (dir == xy_pos::right())
+                dir = xy_pos::down();
+            else if (dir == xy_pos::down())
+                dir = xy_pos::left();
+            else if (dir == xy_pos::left())
+                dir = xy_pos::up();
             else
                 ADVT_ASSERT(false, "Should never get here!");
             pos += dir;
@@ -190,20 +192,20 @@ void solve_day(advt::file_reader &reader)
 
     light_xy_map.at(20).at(20) = light_map.begin()->first;
 
-    advt::xy_pos p1, p2, p3, p2026;
-    advt::xy_pos q1{ 47, 30 };
-    advt::xy_pos q2{ 29, 59 };
+    xy_pos p1, p2, p3, p2026;
+    xy_pos q1{ 47, 30 };
+    xy_pos q2{ 29, 59 };
 
     for (size_t y = 0; y < light_xy_map.size(); ++y) {
         for (size_t x = 0; x < light_xy_map.at(y).size(); ++x) {
             if (light_xy_map.at(y).at(x) == 1)
-                p1 = advt::xy_pos{ x, y };
+                p1 = xy_pos{ x, y };
             else if (light_xy_map.at(y).at(x) == 2)
-                p2 = advt::xy_pos{ x, y };
+                p2 = xy_pos{ x, y };
             else if (light_xy_map.at(y).at(x) == 3)
-                p3 = advt::xy_pos{ x, y };
+                p3 = xy_pos{ x, y };
             else if (light_xy_map.at(y).at(x) == 2026)
-                p2026 = advt::xy_pos{ x, y };
+                p2026 = xy_pos{ x, y };
         }
     }
 
