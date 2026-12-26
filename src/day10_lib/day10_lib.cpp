@@ -6,8 +6,11 @@
 
 namespace day10
 {
+
+using xy_pos = advt::xy_pos<int>;
+
 struct part2_branch {
-    std::vector<advt::xy_pos> pos;
+    std::vector<xy_pos> pos;
     int count{};
 
     bool operator==(const part2_branch &) const = default;
@@ -15,15 +18,15 @@ struct part2_branch {
 }
 
 template <>
-struct atl::hash<std::vector<advt::xy_pos>> {
-    size_t operator()(const std::vector<advt::xy_pos> &k) const
+struct atl::hash<std::vector<day10::xy_pos>> {
+    size_t operator()(const std::vector<day10::xy_pos> &k) const
     {
         // Compute individual hash values for fields
         // and combine them using XOR
         // and bit shifting:
         size_t h{};
         for (size_t i; i < k.size(); i++) {
-            h ^= (hash<advt::xy_pos>{}(k.at(i)) << i);
+            h ^= (hash<day10::xy_pos>{}(k.at(i)) << i);
         }
 
         return h;
@@ -49,13 +52,12 @@ void print_map(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_map
     atl::println();
 }
 
-void print_map2(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_map,
-                const std::vector<advt::xy_pos> &robot_pos)
+void print_map2(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_map, const std::vector<xy_pos> &robot_pos)
 {
-    auto dim = advt::xy_pos{ robot_map.front().size(), robot_map.size() };
+    auto dim = xy_pos{ robot_map.front().size(), robot_map.size() };
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
-            auto pos = advt::xy_pos{ x, y };
+            auto pos = xy_pos{ x, y };
             if (std::ranges::any_of(robot_pos, [&pos](auto &a) { return a == pos; }))
                 atl::print("{}", 'X');
             else
@@ -66,13 +68,13 @@ void print_map2(const advt::xy_map<std::vector<std::vector<map_node>>> &robot_ma
     atl::println();
 }
 
-int find_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map, const advt::xy_pos &pos)
+int find_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map, const xy_pos &pos)
 {
     print_map(robot_map);
     int distance{ -1 };
-    advt::xy_pos robot_pos;
-    std::queue<advt::xy_pos> pos_fifo;
-    std::array<advt::xy_pos, 4> dirs{ advt::xy_right, advt::xy_down, advt::xy_left, advt::xy_up };
+    xy_pos robot_pos;
+    std::queue<xy_pos> pos_fifo;
+    std::array<xy_pos, 4> dirs{ xy_pos::right(), xy_pos::down(), xy_pos::left(), xy_pos::up() };
     pos_fifo.push(pos);
     while (!pos_fifo.empty()) {
         auto current_pos = pos_fifo.front();
@@ -103,25 +105,24 @@ int find_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map, c
 int part1_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map)
 {
     int total{};
-    auto dim = advt::xy_pos{ robot_map.front().size(), robot_map.size() };
+    auto dim = xy_pos{ robot_map.front().size(), robot_map.size() };
     //scan for 'S'
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
-            if (robot_map.at_pos(advt::xy_pos{ x, y }).c == 'S') {
-                total += find_distance(robot_map, advt::xy_pos{ x, y });
+            if (robot_map.at_pos(xy_pos{ x, y }).c == 'S') {
+                total += find_distance(robot_map, xy_pos{ x, y });
             }
         }
     }
     return total;
 }
 
-int broadcast_robots(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map,
-                     const std::vector<advt::xy_pos> &robot_pos)
+int broadcast_robots(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map, const std::vector<xy_pos> &robot_pos)
 {
     int distance{ -1 };
     std::queue<part2_branch> pos_fifo;
-    std::array<advt::xy_pos, 4> dirs{ advt::xy_right, advt::xy_down, advt::xy_left, advt::xy_up };
-    std::unordered_map<std::vector<advt::xy_pos>, int> previous_states;
+    std::array<xy_pos, 4> dirs{ xy_pos::right(), xy_pos::down(), xy_pos::left(), xy_pos::up() };
+    std::unordered_map<std::vector<xy_pos>, int> previous_states;
     previous_states[robot_pos]++;
     int best_distance{ 999999 };
     int threshold{ 30 };
@@ -164,15 +165,15 @@ int broadcast_robots(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map
 
 int part2_distance(advt::xy_map<std::vector<std::vector<map_node>>> &robot_map)
 {
-    std::vector<advt::xy_pos> robot_pos;
-    auto dim = advt::xy_pos{ robot_map.front().size(), robot_map.size() };
+    std::vector<xy_pos> robot_pos;
+    auto dim = xy_pos{ robot_map.front().size(), robot_map.size() };
     size_t count{};
     print_map(robot_map);
     //scan for '@'
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
-            if (robot_map.at_pos(advt::xy_pos{ x, y }).c == '@') {
-                robot_pos.push_back(advt::xy_pos{ x, y });
+            if (robot_map.at_pos(xy_pos{ x, y }).c == '@') {
+                robot_pos.push_back(xy_pos{ x, y });
                 ++count;
             }
         }
