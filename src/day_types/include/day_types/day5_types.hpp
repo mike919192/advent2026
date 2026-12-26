@@ -3,8 +3,9 @@
 #include <algorithm>
 #include <string>
 #include <string_view>
-#include <vector>
 #include <unordered_map>
+#include <variant>
+#include <vector>
 
 namespace day5
 {
