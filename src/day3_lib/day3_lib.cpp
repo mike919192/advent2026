@@ -8,25 +8,26 @@ namespace day3
 {
 
 using tree_xy_map_t = advt::xy_map<tree_map_t>;
+using xy_pos = advt::xy_pos<int>;
 
 namespace
 {
-int part1_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &dim)
+int part1_count_rectangles(const tree_xy_map_t &tree_map, const xy_pos &dim)
 {
     int count{ 0 };
 
     for (int y = 0; y < dim.y - 1; ++y) {
         for (int x = 0; x < dim.x - 1; ++x) {
-            auto top_left = advt::xy_pos{ x, y };
+            auto top_left = xy_pos{ x, y };
 
             //if top left is not on a tree we can skip
             if (tree_map.at_pos(top_left) != '#')
                 continue;
 
-            for (auto bottom_right = top_left + advt::xy_pos{ 1, 1 }; advt::is_pos_on_map(bottom_right, dim);
-                 bottom_right += advt::xy_pos{ 1, 1 }) {
-                auto top_right = advt::xy_pos{ bottom_right.x, top_left.y };
-                auto bottom_left = advt::xy_pos{ top_left.x, bottom_right.y };
+            for (auto bottom_right = top_left + xy_pos{ 1, 1 }; advt::is_pos_on_map(bottom_right, dim);
+                 bottom_right += xy_pos{ 1, 1 }) {
+                auto top_right = xy_pos{ bottom_right.x, top_left.y };
+                auto bottom_left = xy_pos{ top_left.x, bottom_right.y };
 
                 if ((tree_map.at_pos(top_left) == '#') && (tree_map.at_pos(bottom_right) == '#') &&
                     (tree_map.at_pos(top_right) == '#') && (tree_map.at_pos(bottom_left) == '#'))
@@ -38,22 +39,22 @@ int part1_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &di
     return count;
 }
 
-int part2_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &dim)
+int part2_count_rectangles(const tree_xy_map_t &tree_map, const xy_pos &dim)
 {
     int count{ 0 };
 
     for (int y = 0; y < dim.y - 1; ++y) {
         for (int x = 0; x < dim.x - 1; ++x) {
-            auto top_left = advt::xy_pos{ x, y };
+            auto top_left = xy_pos{ x, y };
 
             //if top left is not on a tree we can skip
             if (tree_map.at_pos(top_left) != '#')
                 continue;
 
-            auto top_right = top_left + advt::xy_right;
+            auto top_right = top_left + xy_pos::right();
             while (top_right.y < dim.y) {
                 auto top_diff = top_right - top_left;
-                auto side_diff = advt::xy_pos{ -top_diff.y, top_diff.x };
+                auto side_diff = xy_pos{ -top_diff.y, top_diff.x };
                 auto bottom_left = top_left + side_diff;
                 auto bottom_right = top_right + side_diff;
 
@@ -63,10 +64,10 @@ int part2_count_rectangles(const tree_xy_map_t &tree_map, const advt::xy_pos &di
                     ++count;
 
                 //scan top_right point
-                top_right += advt::xy_right;
+                top_right += xy_pos::right();
                 //reached the right edge
                 if (!advt::is_pos_on_map(top_right, dim))
-                    top_right = advt::xy_pos{ top_left.x + 1, top_right.y + 1 };
+                    top_right = xy_pos{ top_left.x + 1, top_right.y + 1 };
             }
         }
     }
@@ -83,7 +84,7 @@ void solve_day(advt::file_reader &reader)
         tree_map.back().insert(tree_map.back().begin(), line.begin(), line.end());
     }
 
-    auto dim = advt::xy_pos{ static_cast<int>(tree_map.front().size()), static_cast<int>(tree_map.size()) };
+    auto dim = xy_pos{ static_cast<int>(tree_map.front().size()), static_cast<int>(tree_map.size()) };
 
     auto part1_result = part1_count_rectangles(tree_map, dim);
     auto part2_result = part2_count_rectangles(tree_map, dim);

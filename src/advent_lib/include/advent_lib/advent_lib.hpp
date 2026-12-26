@@ -157,11 +157,6 @@ struct xy_pos {
     }
 };
 
-static constexpr xy_pos xy_right{ 1, 0 };
-static constexpr xy_pos xy_down{ 0, 1 };
-static constexpr xy_pos xy_left{ -1, 0 };
-static constexpr xy_pos xy_up{ 0, -1 };
-
 template <typename t_t>
 inline bool is_pos_on_map(const xy_pos<t_t> &pos, const xy_pos<t_t> &dim)
 {
