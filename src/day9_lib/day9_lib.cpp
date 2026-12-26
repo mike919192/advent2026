@@ -7,25 +7,27 @@
 namespace day9
 {
 
-bool is_not_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const advt::xy_pos &pos,
-                         const advt::xy_pos &dir)
+using xy_pos = advt::xy_pos<int>;
+
+bool is_not_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const xy_pos &pos,
+                         const xy_pos &dir)
 {
-    auto dim = advt::xy_pos{ circuit_map.front().size(), circuit_map.size() };
+    auto dim = xy_pos{ circuit_map.front().size(), circuit_map.size() };
     if (!advt::is_pos_on_map(pos + dir, dim))
         return true;
 
     char c = circuit_map.at_pos(pos + dir);
 
-    if (dir == advt::xy_right) {
+    if (dir == xy_pos::right()) {
         if (c == '#' || c == 'F' || c == 'L' || c == '|')
             return true;
-    } else if (dir == advt::xy_down) {
+    } else if (dir == xy_pos::down()) {
         if (c == '#' || c == 'F' || c == '7' || c == '-')
             return true;
-    } else if (dir == advt::xy_left) {
+    } else if (dir == xy_pos::left()) {
         if (c == '#' || c == '7' || c == 'J' || c == '|')
             return true;
-    } else if (dir == advt::xy_up) {
+    } else if (dir == xy_pos::up()) {
         if (c == '#' || c == 'L' || c == 'J' || c == '-')
             return true;
     } else {
@@ -35,10 +37,10 @@ bool is_not_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &cir
     return false;
 }
 
-bool is_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const advt::xy_pos &pos,
-                     const advt::xy_pos &dir)
+bool is_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const xy_pos &pos,
+                     const xy_pos &dir)
 {
-    auto dim = advt::xy_pos{ circuit_map.front().size(), circuit_map.size() };
+    auto dim = xy_pos{ circuit_map.front().size(), circuit_map.size() };
     if (!advt::is_pos_on_map(pos + dir, dim))
         return false;
 
@@ -46,16 +48,16 @@ bool is_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit
     if (c == '#')
         return false;
 
-    if (dir == advt::xy_right) {
+    if (dir == xy_pos::right()) {
         if (c == '7' || c == 'J' || c == '-')
             return true;
-    } else if (dir == advt::xy_down) {
+    } else if (dir == xy_pos::down()) {
         if (c == 'L' || c == 'J' || c == '|')
             return true;
-    } else if (dir == advt::xy_left) {
+    } else if (dir == xy_pos::left()) {
         if (c == 'F' || c == 'L' || c == '-')
             return true;
-    } else if (dir == advt::xy_up) {
+    } else if (dir == xy_pos::up()) {
         if (c == 'F' || c == '7' || c == '|')
             return true;
     } else {
@@ -67,7 +69,7 @@ bool is_connected_to(const advt::xy_map<std::vector<std::vector<char>>> &circuit
 
 bool find_corners(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
 {
-    auto dim = advt::xy_pos{ circuit_map.front().size(), circuit_map.size() };
+    auto dim = xy_pos{ circuit_map.front().size(), circuit_map.size() };
     bool any_found{};
 
     //check corners
@@ -76,10 +78,10 @@ bool find_corners(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
             if (circuit_map.at(y).at(x) != '.')
                 continue;
 
-            bool is_not_right = is_not_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_right);
-            bool is_not_down = is_not_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_down);
-            bool is_not_left = is_not_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_left);
-            bool is_not_up = is_not_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_up);
+            bool is_not_right = is_not_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::right());
+            bool is_not_down = is_not_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::down());
+            bool is_not_left = is_not_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::left());
+            bool is_not_up = is_not_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::up());
 
             //top left
             if (!is_not_right && !is_not_down && is_not_left && is_not_up) {
@@ -129,7 +131,7 @@ bool find_corners(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
 
 bool find_connections(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
 {
-    auto dim = advt::xy_pos{ circuit_map.front().size(), circuit_map.size() };
+    auto dim = xy_pos{ circuit_map.front().size(), circuit_map.size() };
     bool any_found{};
 
     for (int y = 0; y < dim.y; ++y) {
@@ -137,10 +139,10 @@ bool find_connections(advt::xy_map<std::vector<std::vector<char>>> &circuit_map)
             if (circuit_map.at(y).at(x) != '.')
                 continue;
 
-            bool is_right = is_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_right);
-            bool is_down = is_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_down);
-            bool is_left = is_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_left);
-            bool is_up = is_connected_to(circuit_map, advt::xy_pos{ x, y }, advt::xy_up);
+            bool is_right = is_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::right());
+            bool is_down = is_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::down());
+            bool is_left = is_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::left());
+            bool is_up = is_connected_to(circuit_map, xy_pos{ x, y }, xy_pos::up());
 
             //horizontal
             if (is_right && is_left) {
@@ -199,7 +201,7 @@ void print_circuit_map(const advt::xy_map<std::vector<std::vector<char>>> &circu
     // atl::println();
 }
 
-int64_t calc_print_time(char c, const advt::xy_pos &pos)
+int64_t calc_print_time(char c, const xy_pos &pos)
 {
     int value{};
     switch (c) {
@@ -231,69 +233,69 @@ int64_t calc_print_time(char c, const advt::xy_pos &pos)
 
 bool part2_check_unreachable(advt::xy_map<std::vector<std::vector<char>>> circuit_map)
 {
-    std::vector<advt::xy_pos> to_process;
-    to_process.push_back(advt::xy_pos{ 0, 0 });
+    std::vector<xy_pos> to_process;
+    to_process.push_back(xy_pos{ 0, 0 });
 
     while (!to_process.empty()) {
         auto pos = to_process.back();
         to_process.pop_back();
 
-        bool is_not_right = is_not_connected_to(circuit_map, pos, advt::xy_right);
-        bool is_not_down = is_not_connected_to(circuit_map, pos, advt::xy_down);
-        bool is_not_left = is_not_connected_to(circuit_map, pos, advt::xy_left);
-        bool is_not_up = is_not_connected_to(circuit_map, pos, advt::xy_up);
+        bool is_not_right = is_not_connected_to(circuit_map, pos, xy_pos::right());
+        bool is_not_down = is_not_connected_to(circuit_map, pos, xy_pos::down());
+        bool is_not_left = is_not_connected_to(circuit_map, pos, xy_pos::left());
+        bool is_not_up = is_not_connected_to(circuit_map, pos, xy_pos::up());
 
         if (circuit_map.at_pos(pos) == '.') {
             if (!is_not_right)
-                to_process.push_back(pos + advt::xy_right);
+                to_process.push_back(pos + xy_pos::right());
             if (!is_not_down)
-                to_process.push_back(pos + advt::xy_down);
+                to_process.push_back(pos + xy_pos::down());
             if (!is_not_left)
-                to_process.push_back(pos + advt::xy_left);
+                to_process.push_back(pos + xy_pos::left());
             if (!is_not_up)
-                to_process.push_back(pos + advt::xy_up);
+                to_process.push_back(pos + xy_pos::up());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == '|') {
             if (!is_not_up)
-                to_process.push_back(pos + advt::xy_up);
+                to_process.push_back(pos + xy_pos::up());
             if (!is_not_down)
-                to_process.push_back(pos + advt::xy_down);
+                to_process.push_back(pos + xy_pos::down());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == '-') {
             if (!is_not_left)
-                to_process.push_back(pos + advt::xy_left);
+                to_process.push_back(pos + xy_pos::left());
             if (!is_not_right)
-                to_process.push_back(pos + advt::xy_right);
+                to_process.push_back(pos + xy_pos::right());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == 'F') {
             if (!is_not_right)
-                to_process.push_back(pos + advt::xy_right);
+                to_process.push_back(pos + xy_pos::right());
             if (!is_not_down)
-                to_process.push_back(pos + advt::xy_down);
+                to_process.push_back(pos + xy_pos::down());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == '7') {
             if (!is_not_left)
-                to_process.push_back(pos + advt::xy_left);
+                to_process.push_back(pos + xy_pos::left());
             if (!is_not_down)
-                to_process.push_back(pos + advt::xy_down);
+                to_process.push_back(pos + xy_pos::down());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == 'L') {
             if (!is_not_up)
-                to_process.push_back(pos + advt::xy_up);
+                to_process.push_back(pos + xy_pos::up());
             if (!is_not_right)
-                to_process.push_back(pos + advt::xy_right);
+                to_process.push_back(pos + xy_pos::right());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         } else if (circuit_map.at_pos(pos) == 'J') {
             if (!is_not_up)
-                to_process.push_back(pos + advt::xy_up);
+                to_process.push_back(pos + xy_pos::up());
             if (!is_not_left)
-                to_process.push_back(pos + advt::xy_left);
+                to_process.push_back(pos + xy_pos::left());
             circuit_map.at_pos(pos) = '#';
             print_circuit_map(circuit_map);
         }
@@ -305,15 +307,15 @@ bool part2_check_unreachable(advt::xy_map<std::vector<std::vector<char>>> circui
 }
 
 bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &original_map,
-                        advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const advt::xy_pos &pos,
-                        const advt::xy_pos &dir, int depth)
+                        advt::xy_map<std::vector<std::vector<char>>> &circuit_map, const xy_pos &pos, const xy_pos &dir,
+                        int depth)
 {
     if (!part2_check_unreachable(circuit_map)) {
         atl::println("{}", depth);
         return false;
     }
 
-    if (depth > 0 && pos == advt::xy_pos{ 0, 0 } && dir == advt::xy_up) {
+    if (depth > 0 && pos == xy_pos{ 0, 0 } && dir == xy_pos::up()) {
         //did we actually fill the circuit?
         bool filled = std::ranges::all_of(circuit_map, [](auto &row) {
             return std::ranges::all_of(row, [](auto c) { return c != '.'; });
@@ -322,25 +324,25 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
         return filled;
     }
 
-    bool is_not_right = is_not_connected_to(circuit_map, pos, advt::xy_right);
-    bool is_not_down = is_not_connected_to(circuit_map, pos, advt::xy_down);
-    bool is_not_left = is_not_connected_to(circuit_map, pos, advt::xy_left);
-    bool is_not_up = is_not_connected_to(circuit_map, pos, advt::xy_up);
+    bool is_not_right = is_not_connected_to(circuit_map, pos, xy_pos::right());
+    bool is_not_down = is_not_connected_to(circuit_map, pos, xy_pos::down());
+    bool is_not_left = is_not_connected_to(circuit_map, pos, xy_pos::left());
+    bool is_not_up = is_not_connected_to(circuit_map, pos, xy_pos::up());
 
-    bool is_right = is_connected_to(circuit_map, pos, advt::xy_right);
-    bool is_down = is_connected_to(circuit_map, pos, advt::xy_down);
-    bool is_left = is_connected_to(circuit_map, pos, advt::xy_left);
-    bool is_up = is_connected_to(circuit_map, pos, advt::xy_up);
+    bool is_right = is_connected_to(circuit_map, pos, xy_pos::right());
+    bool is_down = is_connected_to(circuit_map, pos, xy_pos::down());
+    bool is_left = is_connected_to(circuit_map, pos, xy_pos::left());
+    bool is_up = is_connected_to(circuit_map, pos, xy_pos::up());
 
     // '|'
     if ((original_map.at_pos(pos) == '|' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
         (!is_right || is_not_right) && (is_up || !is_not_up) && (is_down || !is_not_down)) {
         circuit_map.at_pos(pos) = '|';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_down)
-            next_dir = advt::xy_down;
+        xy_pos next_dir;
+        if (dir == xy_pos::down())
+            next_dir = xy_pos::down();
         else
-            next_dir = advt::xy_up;
+            next_dir = xy_pos::up();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -355,11 +357,11 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
     if ((original_map.at_pos(pos) == '-' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
         (is_right || !is_not_right) && (!is_up || is_not_up) && (!is_down || is_not_down)) {
         circuit_map.at_pos(pos) = '-';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_right)
-            next_dir = advt::xy_right;
+        xy_pos next_dir;
+        if (dir == xy_pos::right())
+            next_dir = xy_pos::right();
         else
-            next_dir = advt::xy_left;
+            next_dir = xy_pos::left();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -374,11 +376,11 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
     if ((original_map.at_pos(pos) == 'F' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
         (is_right || !is_not_right) && (!is_up || is_not_up) && (is_down || !is_not_down)) {
         circuit_map.at_pos(pos) = 'F';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_up)
-            next_dir = advt::xy_right;
+        xy_pos next_dir;
+        if (dir == xy_pos::up())
+            next_dir = xy_pos::right();
         else
-            next_dir = advt::xy_down;
+            next_dir = xy_pos::down();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -393,11 +395,11 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
     if ((original_map.at_pos(pos) == '7' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
         (!is_right || is_not_right) && (!is_up || is_not_up) && (is_down || !is_not_down)) {
         circuit_map.at_pos(pos) = '7';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_up)
-            next_dir = advt::xy_left;
+        xy_pos next_dir;
+        if (dir == xy_pos::up())
+            next_dir = xy_pos::left();
         else
-            next_dir = advt::xy_down;
+            next_dir = xy_pos::down();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -412,11 +414,11 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
     if ((original_map.at_pos(pos) == 'L' || original_map.at_pos(pos) == '.') && (!is_left || is_not_left) &&
         (is_right || !is_not_right) && (is_up || !is_not_up) && (!is_down || is_not_down)) {
         circuit_map.at_pos(pos) = 'L';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_down)
-            next_dir = advt::xy_right;
+        xy_pos next_dir;
+        if (dir == xy_pos::down())
+            next_dir = xy_pos::right();
         else
-            next_dir = advt::xy_up;
+            next_dir = xy_pos::up();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -431,11 +433,11 @@ bool part2_find_circuit(const advt::xy_map<std::vector<std::vector<char>>> &orig
     if ((original_map.at_pos(pos) == 'J' || original_map.at_pos(pos) == '.') && (is_left || !is_not_left) &&
         (!is_right || is_not_right) && (is_up || !is_not_up) && (!is_down || is_not_down)) {
         circuit_map.at_pos(pos) = 'J';
-        advt::xy_pos next_dir;
-        if (dir == advt::xy_down)
-            next_dir = advt::xy_left;
+        xy_pos next_dir;
+        if (dir == xy_pos::down())
+            next_dir = xy_pos::left();
         else
-            next_dir = advt::xy_up;
+            next_dir = xy_pos::up();
         print_circuit_map(circuit_map);
         if (!part2_find_circuit(original_map, circuit_map, pos + next_dir, next_dir, depth + 1)) {
             if (original_map.at_pos(pos) == '.')
@@ -461,7 +463,7 @@ void solve_day(advt::file_reader &reader)
             circuit_map.emplace_back();
     }
     circuit_map.pop_back();
-    auto dim = advt::xy_pos{ circuit_map.front().size(), circuit_map.size() };
+    auto dim = xy_pos{ circuit_map.front().size(), circuit_map.size() };
 
     bool any_found{};
 
@@ -481,19 +483,19 @@ void solve_day(advt::file_reader &reader)
     int64_t part1_result{};
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
-            auto pos = advt::xy_pos{ x, y };
+            auto pos = xy_pos{ x, y };
             part1_result += calc_print_time(circuit_map.at_pos(pos), pos);
         }
     }
 
     auto working_map = circuit_map;
 
-    part2_find_circuit(circuit_map, working_map, advt::xy_pos{ 0, 0 }, advt::xy_up, 0);
+    part2_find_circuit(circuit_map, working_map, xy_pos{ 0, 0 }, xy_pos::up(), 0);
 
     int64_t part2_result{};
     for (int y = 0; y < dim.y; ++y) {
         for (int x = 0; x < dim.x; ++x) {
-            auto pos = advt::xy_pos{ x, y };
+            auto pos = xy_pos{ x, y };
             part2_result += calc_print_time(working_map.at_pos(pos), pos);
         }
     }
