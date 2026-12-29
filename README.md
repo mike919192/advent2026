@@ -1,9 +1,11 @@
 # Build instructions
 
+```
 mkdir build
 cd build
 cmake -DDAY=X .. (X is the day number or "" for all days.)
 cmake --build .
+```
 
 VSCode tasks are committed to repo to run these commands
 
