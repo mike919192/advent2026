@@ -9,6 +9,111 @@
 namespace day6
 {
 
+template <typename mat_t>
+void print_mat(const mat_t &mat)
+{
+    if constexpr (true) {
+        for (const auto &row : mat) {
+            for (const auto &el : row) {
+                atl::print("{}\t", el);
+                //std::cout << el.num;
+                //if (el.denom != 1)
+                //    std::cout << '/' << el.denom;
+                //std::cout << '\t';
+            }
+            //std::cout << '\n';
+            atl::println();
+        }
+        //std::cout << "------------------------------------------------------------\n";
+        atl::println("------------------------------------------------------------");
+    }
+}
+
+template <typename mat_t>
+void mat_row_reduce_mat(mat_t &mat)
+{
+    size_t col{ 0 };
+    for (size_t i = 0; i < mat.size() && col < mat.at(0).size() - 1; i++) {
+        bool swapped{ false };
+        //swap to make leading 1 match column count
+        if (mat.at(i).at(col) == 0) {
+            for (size_t j = i; j < mat.size(); j++) {
+                if (j == i)
+                    continue;
+                if (mat.at(j).at(col) != 0) {
+                    mat.at(j).swap(mat.at(i));
+                    swapped = true;
+                    break;
+                }
+            }
+            if (!swapped) {
+                //increment col and try again
+                i--;
+                col++;
+                continue;
+            }
+        }
+
+        print_mat(mat);
+
+        //scale the first to 1
+        if (mat.at(i).at(col) != 1) {
+            const auto scale = mat.at(i).at(col);
+            for (size_t k = 0; k < mat.at(0).size(); k++)
+                mat.at(i).at(k) /= scale;
+        }
+        if (mat.at(i).at(col) != 1)
+            throw std::runtime_error("Row is not started with 1!");
+
+        print_mat(mat);
+
+        //subtract any above and below it
+        for (size_t j = 0; j < mat.size(); j++) {
+            if (j == i)
+                continue;
+            if (mat.at(j).at(col) != 0) {
+                const auto scale = mat.at(j).at(col);
+                //mat.at(j) -= mat.at(i)
+                for (size_t k = 0; k < mat.at(0).size(); k++)
+                    mat.at(j).at(k) -= mat.at(i).at(k) * scale;
+            }
+        }
+
+        print_mat(mat);
+        col++;
+    }
+
+    //remove any rows with all zeros
+    for (auto i = mat.begin(); i < mat.end();) {
+        if (std::ranges::all_of(*i, [](auto a) { return a == 0; }))
+            mat.erase(i);
+        else
+            ++i;
+    }
+}
+
+template <typename mat_t>
+double mat_multiply_element(const mat_t &A, const mat_t &B, size_t x, size_t y)
+{
+    size_t size = A.size();
+    double sum{};
+    for (size_t i = 0; i < size; i++)
+        sum += A.at(y).at(i) * B.at(i).at(x);
+    return sum;
+}
+
+template <typename mat_t>
+void mat_multiply(mat_t &ANS, const mat_t &A, const mat_t &B)
+{
+    ADVT_ASSERT(A.front().size() == B.size(), "Invalid input matrix sizes");
+    ADVT_ASSERT(ANS.size() == A.size() && ANS.front().size() == B.front().size(), "Invalid output matrix size");
+    for (size_t y = 0; y < ANS.size(); ++y) {
+        for (size_t x = 0; x < ANS.front().size(); ++x) {
+            ANS.at(y).at(x) = mat_multiply_element(A, B, x, y);
+        }
+    }
+}
+
 using xy_pos = advt::xy_pos<int>;
 
 void read_file(advt::file_reader &reader, light_map_t &light_map)
@@ -195,6 +300,7 @@ void solve_day(advt::file_reader &reader)
     xy_pos p1, p2, p3, p2026;
     xy_pos q1{ 47, 30 };
     xy_pos q2{ 29, 59 };
+    xy_pos q3{ 56, 35 };
 
     for (size_t y = 0; y < light_xy_map.size(); ++y) {
         for (size_t x = 0; x < light_xy_map.at(y).size(); ++x) {
@@ -209,12 +315,76 @@ void solve_day(advt::file_reader &reader)
         }
     }
 
-    //TODO I solved the linear algebra in octave
-    //still need to program it
+    //A * P = Q
+    //A = transformation matrix
+    //P original points
+    //Q transformed points
+
+    //use rref to get inverse of P
+    std::vector<std::vector<double>> P(3);
+    for (auto &row : P)
+        row.resize(6);
+
+    P.at(0).at(0) = p1.x;
+    P.at(1).at(0) = p1.y;
+    P.at(2).at(0) = 1;
+    P.at(0).at(1) = p2.x;
+    P.at(1).at(1) = p2.y;
+    P.at(2).at(1) = 1;
+    P.at(0).at(2) = p3.x;
+    P.at(1).at(2) = p3.y;
+    P.at(2).at(2) = 1;
+    P.at(0).at(3) = 1;
+    P.at(1).at(4) = 1;
+    P.at(2).at(5) = 1;
+    print_mat(P);
+    mat_row_reduce_mat(P);
+    for (auto &row : P)
+        row.erase(row.begin(), row.begin() + 3);
+    print_mat(P);
+
+    //A = Q * P^-1
+    std::vector<std::vector<double>> Q(3);
+    for (auto &row : Q)
+        row.resize(3);
+
+    Q.at(0).at(0) = q1.x;
+    Q.at(1).at(0) = q1.y;
+    Q.at(2).at(0) = 1;
+    Q.at(0).at(1) = q2.x;
+    Q.at(1).at(1) = q2.y;
+    Q.at(2).at(1) = 1;
+    Q.at(0).at(2) = q3.x;
+    Q.at(1).at(2) = q3.y;
+    Q.at(2).at(2) = 1;
+
+    std::vector<std::vector<double>> A(3);
+    for (auto &row : A)
+        row.resize(3);
+
+    mat_multiply(A, Q, P);
+
+    print_mat(A);
+
+    std::vector<std::vector<double>> P2(3);
+    for (auto &row : P2)
+        row.resize(1);
+
+    P2.at(0).at(0) = p2026.x;
+    P2.at(1).at(0) = p2026.y;
+    P2.at(2).at(0) = 1;
+
+    std::vector<std::vector<double>> ANS(3);
+    for (auto &row : ANS)
+        row.resize(1);
+
+    mat_multiply(ANS, A, P2);
+
+    print_mat(ANS);
 
     atl::println("Day 6:");
     atl::println("{}", light_map.begin()->first);
-    //atl::println("{}", part2_result);
+    atl::println("{},{}", std::round(ANS.at(0).at(0)), std::round(ANS.at(1).at(0)));
 }
 
 }

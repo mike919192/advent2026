@@ -20,7 +20,7 @@ See the readme in the pico folder for information about the Raspberry Pi Pico pr
 | 3 | [x] | [x] |
 | 4 | [x] | [x] |
 | 5 | [x] | [x] |
-| 6 | [ ] | [ ] |
+| 6 | [x] | [ ] |
 | 7 | [ ] | [ ] |
 | 8 | [x] | [x] |
 | 9 | [x] | [ ] |
